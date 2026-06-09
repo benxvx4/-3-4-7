@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>רגרסיה לוגיסטית</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<link rel="stylesheet" href="../shared/style.css">
+</head>
+<body>
+<button class="hamburger" aria-label="תפריט">☰</button>
+<div class="site-layout">
+  <aside class="sidebar"></aside>
+  <main class="page-content">
+    <header class="page-header">
+      <div class="page-header-label">נושא 04</div>
+      <h1>רגרסיה לוגיסטית</h1>
+      <div class="page-header-sub">סיווג תוצאות בינאריות באמצעות פונקציית הסיגמואיד</div>
+    </header>
+
+    <div class="card">
+      <div class="card-accent"></div>
+      <h2 class="section-title">מתי משתמשים ברגרסיה לוגיסטית?</h2>
+      <p class="concept-text">
+        כאשר המשתנה התלוי הוא <span class="term">בינארי</span> — כן/לא, חולה/בריא, עבר/נכשל —
+        רגרסיה לינארית אינה מתאימה (היא עשויה לחזות הסתברויות מחוץ לטווח [0,1]).
+        <span class="term">רגרסיה לוגיסטית</span> פותרת זאת על ידי מיפוי הקומבינציה הלינארית לטווח [0,1]
+        באמצעות פונקציית הסיגמואיד.
+      </p>
+      <div class="callout">
+        <div class="callout-title">Log-Odds (Logit)</div>
+        במקום לחזות $P(Y=1)$ ישירות, מודל מנבא את ה-<strong>לוג-סיכויים</strong>:
+        $\text{logit}(p) = \ln\left(\frac{p}{1-p}\right)$, שהוא לינארי במנבאים ויכול לקחת כל ערך ממשי.
+      </div>
+      <h3 style="color:var(--navy);font-size:16px;margin:18px 0 10px">פרשנות המקדמים</h3>
+      <ul class="assumptions-list">
+        <li>$e^{\beta_j}$ = <strong>יחס הסיכויים (Odds Ratio)</strong> — כמה גדלים הסיכויים עם עלייה של 1 יחידה ב-$x_j$</li>
+        <li>$\beta_j > 0$ — גידול ב-$x_j$ מגדיל את ההסתברות ל-$Y=1$</li>
+        <li>$\beta_j < 0$ — גידול ב-$x_j$ מקטין את ההסתברות ל-$Y=1$</li>
+        <li><strong>גבול הכרעה:</strong> $P(Y=1) = 0.5$ ↔ $\beta_0 + \beta_1 x = 0$</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <div class="card-accent"></div>
+      <h2 class="section-title">נוסחאות מפתח</h2>
+
+      <div class="formula-card">
+        <div class="formula-name">פונקציית הסיגמואיד</div>
+        <div class="formula-block">$$\sigma(z) = \frac{1}{1 + e^{-z}}$$</div>
+        <div class="formula-legend">$z = \beta_0 + \beta_1 x_1 + \cdots + \beta_p x_p$ — הקומבינציה הלינארית &nbsp;|&nbsp; $\sigma(z) \in (0,1)$ תמיד</div>
+      </div>
+
+      <div class="formula-card">
+        <div class="formula-name">מודל הרגרסיה הלוגיסטית</div>
+        <div class="formula-block">$$P(Y=1 \mid \mathbf{x}) = \frac{1}{1 + e^{-(\beta_0 + \beta_1 x_1 + \cdots + \beta_p x_p)}}$$</div>
+        <div class="formula-legend">הסתברות שהתצפית שייכת לקבוצה 1, בהינתן ערכי המנבאים</div>
+      </div>
+
+      <div class="formula-card">
+        <div class="formula-name">לוג-נראות (Log-Likelihood)</div>
+        <div class="formula-block">$$\ell(\boldsymbol{\beta}) = \sum_{i=1}^{n}\left[y_i \log \hat{p}_i + (1-y_i)\log(1-\hat{p}_i)\right]$$</div>
+        <div class="formula-legend">המקדמים נאמדים בשיטת MLE — מקסימום נראות (לא ב-OLS)</div>
+      </div>
+    </div>
+
+    <!-- VISUALIZATION -->
+    <div class="viz-card">
+      <h2 class="section-title">ויזואליזציה: פונקציית הסיגמואיד</h2>
+      <div class="viz-controls">
+        <div class="viz-control-group">
+          <label>חותך β₀</label>
+          <input type="range" id="lb0" min="-4" max="4" step="0.2" value="0">
+        </div>
+        <div class="viz-control-group">
+          <label>שיפוע β₁</label>
+          <input type="range" id="lb1" min="0.1" max="4" step="0.1" value="1">
+        </div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <span style="font-size:13px;color:var(--muted)">גבול הכרעה: x =</span>
+          <span class="viz-value-display" id="boundaryVal">0.00</span>
+        </div>
+      </div>
+      <div class="viz-canvas-wrap">
+        <canvas id="logChart"></canvas>
+      </div>
+      <div class="viz-caption">
+        <strong>מה רואים?</strong> העקומה S-Shape היא פונקציית הסיגמואיד. הנקודות הכחולות = Y=1, אדומות = Y=0.
+        הקו המקווקו מסמן את גבול ההכרעה (P=0.5).
+      </div>
+    </div>
+
+    <!-- QUIZ -->
+    <div class="quiz-card">
+      <div class="card-accent" style="background:linear-gradient(to bottom,#10b981,#059669)"></div>
+      <h2 class="section-title">שאלות תרגול</h2>
+
+      <div class="quiz-q">
+        <div class="quiz-q-num">שאלה 01</div>
+        <div class="quiz-q-text">מה ערך פונקציית הסיגמואיד כאשר $z = 0$?</div>
+        <div class="mc-opts">
+          <label class="mc-opt"><span class="mc-opt-label">0</span><input type="radio" name="q1" value="0"></label>
+          <label class="mc-opt"><span class="mc-opt-label">0.5</span><input type="radio" name="q1" value="1"></label>
+          <label class="mc-opt"><span class="mc-opt-label">1</span><input type="radio" name="q1" value="0"></label>
+        </div>
+      </div>
+
+      <div class="quiz-q">
+        <div class="quiz-q-num">שאלה 02</div>
+        <div class="quiz-q-text">Odds Ratio של $e^{\beta_1} = 2.5$ פירושו:</div>
+        <div class="mc-opts">
+          <label class="mc-opt"><span class="mc-opt-label">ההסתברות גדלה ב-250%</span><input type="radio" name="q2" value="0"></label>
+          <label class="mc-opt"><span class="mc-opt-label">הסיכויים ל-Y=1 גדלים פי 2.5 עם עלייה של יחידה ב-X</span><input type="radio" name="q2" value="1"></label>
+          <label class="mc-opt"><span class="mc-opt-label">ההסתברות לתוצאה חיובית היא 2.5</span><input type="radio" name="q2" value="0"></label>
+        </div>
+      </div>
+
+      <div class="quiz-q">
+        <div class="quiz-q-num">שאלה 03</div>
+        <div class="quiz-q-text">מה ההבדל העיקרי בין רגרסיה לינארית לרגרסיה לוגיסטית?</div>
+        <div class="mc-opts">
+          <label class="mc-opt"><span class="mc-opt-label">רגרסיה לוגיסטית מנבאת הסתברויות למשתנה בינארי; לינארית מנבאת ערכים רציפים</span><input type="radio" name="q3" value="1"></label>
+          <label class="mc-opt"><span class="mc-opt-label">רגרסיה לינארית עדיפה כי היא פשוטה יותר</span><input type="radio" name="q3" value="0"></label>
+          <label class="mc-opt"><span class="mc-opt-label">רגרסיה לוגיסטית דורשת יותר נתונים</span><input type="radio" name="q3" value="0"></label>
+        </div>
+      </div>
+
+      <div class="quiz-q">
+        <div class="quiz-q-num">שאלה 04 — פתוחה</div>
+        <div class="quiz-q-text">הסבר מדוע אי-אפשר להשתמש ברגרסיה לינארית רגילה לחיזוי האם מייל הוא ספאם (1) או לא (0).</div>
+        <textarea class="open-inp" placeholder="כתב את תשובתך כאן..."></textarea>
+      </div>
+
+      <div class="quiz-q">
+        <div class="quiz-q-num">שאלה 05 — פתוחה</div>
+        <div class="quiz-q-text">מה ההבדל בין "הסתברות" ל"סיכויים" (odds)? תן דוגמה מספרית.</div>
+        <textarea class="open-inp" placeholder="כתב את תשובתך כאן..."></textarea>
+      </div>
+
+      <div class="quiz-actions">
+        <button class="btn btn-green" onclick="checkQuiz()">בדוק תשובות</button>
+        <button class="btn btn-sec" onclick="resetQuiz()">אפס</button>
+      </div>
+      <div class="quiz-result" id="quizResult"></div>
+    </div>
+
+    <div class="nav-footer">
+      <a href="03-multiple-regression.html" class="btn btn-sec">← נושא קודם</a>
+      <a href="05-factor-analysis.html" class="btn btn-primary">הנושא הבא: ניתוח גורמים ←</a>
+    </div>
+  </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="../shared/progress.js"></script>
+<script src="../shared/nav.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  renderMathInElement(document.body, {
+    delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]
+  });
+
+  const sigmoid = z => 1/(1+Math.exp(-z));
+
+  // Generate classified points
+  const pts = Array.from({length:60}, () => {
+    const x = (Math.random()-0.5)*10;
+    const p = sigmoid(x);
+    const y = Math.random() < p ? 1 : 0;
+    return {x, y};
+  });
+
+  const xs = Array.from({length:100},(_,i)=>-6+i*0.12);
+
+  const ctx = document.getElementById('logChart').getContext('2d');
+  let chart = new Chart(ctx, {
+    data: {
+      datasets: [
+        { type:'line', label:'P(Y=1)', data:[], borderColor:'#2E75B6', borderWidth:2.5, pointRadius:0, fill:false, yAxisID:'y' },
+        { type:'scatter', label:'Y=1', data: pts.filter(p=>p.y===1).map(p=>({x:p.x,y:1.02})), backgroundColor:'#2E75B6', pointRadius:5, yAxisID:'y' },
+        { type:'scatter', label:'Y=0', data: pts.filter(p=>p.y===0).map(p=>({x:p.x,y:-0.02})), backgroundColor:'#C0392B', pointRadius:5, yAxisID:'y' },
+        { type:'line', label:'גבול', data:[], borderColor:'#888', borderWidth:1.5, borderDash:[5,5], pointRadius:0, fill:false, yAxisID:'y' }
+      ]
+    },
+    options: {
+      responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{ display:true, position:'top', labels:{font:{family:"'DM Sans',sans-serif"},boxWidth:12} } },
+      scales: {
+        x:{ min:-6, max:6, title:{display:true,text:'X'} },
+        y:{ min:-0.1, max:1.1, title:{display:true,text:'P(Y=1)'}, ticks:{callback:v=>[0,0.25,0.5,0.75,1].includes(v)?v:''} }
+      }
+    }
+  });
+
+  function update() {
+    const b0=+document.getElementById('lb0').value;
+    const b1=+document.getElementById('lb1').value;
+    chart.data.datasets[0].data = xs.map(x=>({x,y:sigmoid(b0+b1*x)}));
+    const boundary = -b0/b1;
+    chart.data.datasets[3].data = [{x:boundary,y:0},{x:boundary,y:1}];
+    chart.update('none');
+    document.getElementById('boundaryVal').textContent = boundary.toFixed(2);
+  }
+  ['lb0','lb1'].forEach(id=>document.getElementById(id).addEventListener('input',update));
+  update();
+});
+
+function checkQuiz(){
+  let score=0;
+  document.querySelectorAll('.mc-opt').forEach(o=>o.classList.remove('correct','wrong'));
+  [['q1','1'],['q2','1'],['q3','1']].forEach(([n,c])=>{
+    const s=document.querySelector(`input[name="${n}"]:checked`);
+    if(!s)return;
+    if(s.value===c){s.closest('.mc-opt').classList.add('correct');score++;}
+    else s.closest('.mc-opt').classList.add('wrong');
+    document.querySelectorAll(`input[name="${n}"]`).forEach(r=>{if(r.value===c)r.closest('.mc-opt').classList.add('correct');});
+  });
+  Progress.set('04',score,3);
+  const res=document.getElementById('quizResult');
+  if(score===3){res.className='quiz-result show good';res.textContent=`מעולה! ${score}/3`;}
+  else if(score>=2){res.className='quiz-result show ok';res.textContent=`טוב! ${score}/3`;}
+  else{res.className='quiz-result show bad';res.textContent=`${score}/3. כדאי לחזור.`;}
+}
+function resetQuiz(){
+  document.querySelectorAll('input[type="radio"]').forEach(r=>r.checked=false);
+  document.querySelectorAll('.mc-opt').forEach(o=>o.classList.remove('correct','wrong'));
+  document.querySelectorAll('textarea').forEach(t=>t.value='');
+  document.getElementById('quizResult').className='quiz-result';
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>מטריצת שונות-שונות משותפת</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<link rel="stylesheet" href="../shared/style.css">
+</head>
+<body>
+<button class="hamburger" aria-label="תפריט">☰</button>
+
+<div class="site-layout">
+  <aside class="sidebar"></aside>
+
+  <main class="page-content">
+    <header class="page-header">
+      <div class="page-header-label">נושא 02</div>
+      <h1>מטריצת שונות-שונות משותפת</h1>
+      <div class="page-header-sub">הבנת הפיזור והקשרים בין משתנים — אבן היסוד של הסטטיסטיקה הרב-משתנית</div>
+    </header>
+
+    <!-- CONCEPT -->
+    <div class="card">
+      <div class="card-accent"></div>
+      <h2 class="section-title">שונות ושונות משותפת</h2>
+      <p class="concept-text">
+        <span class="term">שונות (Variance)</span> מודדת עד כמה ערכי משתנה אחד מפוזרים סביב הממוצע שלו.
+        <span class="term">שונות משותפת (Covariance)</span> מודדת את הקשר הלינארי בין שני משתנים —
+        כאשר ערכה חיובי, המשתנים נוטים לעלות ולרדת יחד; כאשר שלילי, הם נוטים לנוע בכיוונים הפוכים.
+      </p>
+
+      <div class="callout">
+        <div class="callout-title">מה זו מטריצת Σ?</div>
+        <span class="term">מטריצת הווריאנס-קווריאנס</span> $\boldsymbol{\Sigma}$ מארגנת את כל השונויות
+        (באלכסון הראשי) ואת כל השונויות המשותפות (מחוץ לאלכסון) בטבלה ריבועית אחת.
+        המטריצה <strong>סימטרית</strong> ($\sigma_{ij} = \sigma_{ji}$) ו<strong>חיובית-חצי-מגדירה</strong>.
+      </div>
+
+      <h3 style="color:var(--navy);font-size:16px;margin:18px 0 10px">תכונות המטריצה</h3>
+      <ul class="assumptions-list">
+        <li><strong>סימטריה:</strong> $\Sigma_{ij} = \Sigma_{ji}$ — שונות משותפת אינה תלויה בסדר המשתנים</li>
+        <li><strong>חיובית-חצי-מגדירה:</strong> כל ערך עצמי $\lambda \geq 0$</li>
+        <li><strong>האלכסון:</strong> מכיל את שונויות כל משתנה בנפרד</li>
+        <li><strong>מטריצת מתאם:</strong> נגזרת ע"י נרמול ל-$R_{ij} = \Sigma_{ij} / \sqrt{\Sigma_{ii}\Sigma_{jj}}$</li>
+      </ul>
+    </div>
+
+    <!-- FORMULAS -->
+    <div class="card">
+      <div class="card-accent"></div>
+      <h2 class="section-title">נוסחאות מפתח</h2>
+
+      <div class="formula-card">
+        <div class="formula-name">שונות של משתנה בודד</div>
+        <div class="formula-block">$$\sigma_i^2 = \frac{1}{n}\sum_{k=1}^{n}(x_{ik} - \bar{x}_i)^2$$</div>
+        <div class="formula-legend">
+          $x_{ik}$ — ערך המשתנה $i$ בתצפית $k$ &nbsp;|&nbsp; $\bar{x}_i$ — ממוצע המשתנה $i$ &nbsp;|&nbsp; $n$ — מספר תצפיות
+        </div>
+      </div>
+
+      <div class="formula-card">
+        <div class="formula-name">שונות משותפת בין שני משתנים</div>
+        <div class="formula-block">$$\sigma_{ij} = \frac{1}{n}\sum_{k=1}^{n}(x_{ik} - \bar{x}_i)(x_{jk} - \bar{x}_j)$$</div>
+        <div class="formula-legend">
+          כאשר $i = j$, מתקבלת השונות הרגילה. כאשר $i \neq j$, מתקבלת השונות המשותפת.
+        </div>
+      </div>
+
+      <div class="formula-card">
+        <div class="formula-name">מטריצת הווריאנס-קווריאנס (2 משתנים)</div>
+        <div class="formula-block">$$\boldsymbol{\Sigma} = \begin{pmatrix} \sigma_1^2 & \sigma_{12} \\ \sigma_{21} & \sigma_2^2 \end{pmatrix}$$</div>
+        <div class="formula-legend">
+          $\sigma_1^2, \sigma_2^2$ — שונויות &nbsp;|&nbsp; $\sigma_{12} = \sigma_{21}$ — שונות משותפת (המטריצה סימטרית)
+        </div>
+      </div>
+
+      <div class="formula-card">
+        <div class="formula-name">מקדם מתאם פירסון</div>
+        <div class="formula-block">$$r_{ij} = \frac{\sigma_{ij}}{\sigma_i \cdot \sigma_j} \in [-1, 1]$$</div>
+        <div class="formula-legend">
+          $r = +1$ קשר לינארי חיובי מושלם &nbsp;|&nbsp; $r = 0$ אין קשר לינארי &nbsp;|&nbsp; $r = -1$ קשר שלילי מושלם
+        </div>
+      </div>
+    </div>
+
+    <!-- VISUALIZATION -->
+    <div class="viz-card">
+      <h2 class="section-title">ויזואליזציה: מטריצת שונות אינטראקטיבית</h2>
+      <p style="font-size:14px;color:var(--muted);margin-bottom:16px">
+        הזזת הסליידר משנה את מקדם המתאם ומעדכנת בו-זמנית את פיזור הנתונים ואת ערכי המטריצה.
+      </p>
+      <div class="viz-controls">
+        <div class="viz-control-group">
+          <label>מקדם מתאם (r)</label>
+          <input type="range" id="corrSlider" min="-95" max="95" step="5" value="60">
+        </div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <span style="font-size:13px;color:var(--muted)">r =</span>
+          <span class="viz-value-display" id="corrVal">0.60</span>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start">
+        <div class="viz-canvas-wrap" style="flex:1;min-width:220px;height:260px">
+          <canvas id="covChart"></canvas>
+        </div>
+        <div style="flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:8px">
+          <div style="font-size:13px;font-weight:600;color:var(--navy);margin-bottom:4px">מטריצת Σ</div>
+          <div class="matrix-display">
+            <table class="matrix-table">
+              <tr>
+                <td id="m11">1.00</td>
+                <td id="m12">0.60</td>
+              </tr>
+              <tr>
+                <td id="m21">0.60</td>
+                <td id="m22">1.00</td>
+              </tr>
+            </table>
+          </div>
+          <div style="font-size:11px;color:var(--muted);text-align:center;direction:rtl">ערכים מנורמלים (מטריצת מתאם)</div>
+        </div>
+      </div>
+
+      <div class="viz-caption">
+        <strong>מה רואים כאן?</strong> ככל שה-$r$ קרוב ל-$\pm 1$, הנקודות מסתדרות לאורך ישר.
+        כאשר $r = 0$, הנקודות מפוזרות בצורה אקראית (ענן עגול).
+      </div>
+    </div>
+
+    <!-- QUIZ -->
+    <div class="quiz-card">
+      <div class="card-accent" style="background:linear-gradient(to bottom,#10b981,#059669)"></div>
+      <h2 class="section-title">שאלות תרגול</h2>
+
+      <div class="quiz-q">
+        <div class="quiz-q-num">שאלה 01</div>
+        <div class="quiz-q-text">מטריצת הווריאנס-קווריאנס היא תמיד:</div>
+        <div class="mc-opts">
+          <label class="mc-opt"><span class="mc-opt-label">אלכסונית</span><input type="radio" name="q1" value="0"></label>
+          <label class="mc-opt"><span class="mc-opt-label">סימטרית וחיובית-חצי-מגדירה</span><input type="radio" name="q1" value="1"></label>
+          <label class="mc-opt"><span class="mc-opt-label">הפיכה תמיד</span><input type="radio" name="q1" value="0"></label>
+        </div>
+      </div>
+
+      <div class="quiz-q">
+        <div class="quiz-q-num">שאלה 02</div>
+        <div class="quiz-q-text">מה ניתן להסיק מ-$\sigma_{12} = 0$?</div>
+        <div class="mc-opts">
+          <label class="mc-opt"><span class="mc-opt-label">המשתנים בלתי תלויים לחלוטין</span><input type="radio" name="q2" value="0"></label>
+          <label class="mc-opt"><span class="mc-opt-label">אין קשר לינארי בין המשתנים (אך עשוי להיות קשר אחר)</span><input type="radio" name="q2" value="1"></label>
+          <label class="mc-opt"><span class="mc-opt-label">שני המשתנים הם אותו המשתנה</span><input type="radio" name="q2" value="0"></label>
+        </div>
+      </div>
+
+      <div class="quiz-q">
+        <div class="quiz-q-num">שאלה 03</div>
+        <div class="quiz-q-text">ההבדל בין מטריצת שונות למטריצת מתאם הוא:</div>
+        <div class="mc-opts">
+          <label class="mc-opt"><span class="mc-opt-label">מטריצת מתאם מנורמלת כך שהאלכסון שלה הוא 1</span><input type="radio" name="q3" value="1"></label>
+          <label class="mc-opt"><span class="mc-opt-label">מטריצת שונות מנורמלת, מטריצת מתאם לא</span><input type="radio" name="q3" value="0"></label>
+          <label class="mc-opt"><span class="mc-opt-label">אין הבדל, מדובר במונחים נרדפים</span><input type="radio" name="q3" value="0"></label>
+        </div>
+      </div>
+
+      <div class="quiz-q">
+        <div class="quiz-q-num">שאלה 04 — פתוחה</div>
+        <div class="quiz-q-text">מדוע חשוב לבדוק את מטריצת השונות לפני ביצוע ניתוחים רב-משתניים? תן שתי סיבות.</div>
+        <textarea class="open-inp" placeholder="כתב את תשובתך כאן..."></textarea>
+      </div>
+
+      <div class="quiz-q">
+        <div class="quiz-q-num">שאלה 05 — פתוחה</div>
+        <div class="quiz-q-text">תן דוגמה לשני משתנים עם מתאם שלילי. הסבר מדוע הם בעלי מתאם שלילי.</div>
+        <textarea class="open-inp" placeholder="כתב את תשובתך כאן..."></textarea>
+      </div>
+
+      <div class="quiz-actions">
+        <button class="btn btn-green" onclick="checkQuiz()">בדוק תשובות</button>
+        <button class="btn btn-sec" onclick="resetQuiz()">אפס</button>
+      </div>
+      <div class="quiz-result" id="quizResult"></div>
+    </div>
+
+    <div class="nav-footer">
+      <a href="01-intro.html" class="btn btn-sec">← נושא קודם: מבוא</a>
+      <a href="03-multiple-regression.html" class="btn btn-primary">הנושא הבא: רגרסיה מרובה ←</a>
+    </div>
+  </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="../shared/progress.js"></script>
+<script src="../shared/nav.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  renderMathInElement(document.body, {
+    delimiters: [{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]
+  });
+
+  const n = 80;
+  let chart;
+
+  function genData(r) {
+    const data = [];
+    for (let i = 0; i < n; i++) {
+      const u = (Math.random()-0.5)*4;
+      const v = (Math.random()-0.5)*4;
+      const x = u;
+      const y = r * u + Math.sqrt(1 - r*r) * v;
+      data.push({ x: parseFloat(x.toFixed(2)), y: parseFloat(y.toFixed(2)) });
+    }
+    return data;
+  }
+
+  const ctx = document.getElementById('covChart').getContext('2d');
+  chart = new Chart(ctx, {
+    type: 'scatter',
+    data: { datasets: [{ label:'נתונים', data: genData(0.6), backgroundColor:'rgba(46,117,182,0.5)', pointRadius:4 }] },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display:false } },
+      scales: {
+        x: { min:-3, max:3, title:{display:true,text:'משתנה X'} },
+        y: { min:-3, max:3, title:{display:true,text:'משתנה Y'} }
+      }
+    }
+  });
+
+  function updateMatrix(r) {
+    const rv = r.toFixed(2);
+    document.getElementById('m11').textContent = '1.00';
+    document.getElementById('m12').textContent = rv;
+    document.getElementById('m21').textContent = rv;
+    document.getElementById('m22').textContent = '1.00';
+    const col = r > 0 ? `rgba(46,117,182,${0.15+Math.abs(r)*0.4})` : `rgba(192,57,43,${0.15+Math.abs(r)*0.4})`;
+    document.getElementById('m12').style.background = col;
+    document.getElementById('m21').style.background = col;
+  }
+
+  document.getElementById('corrSlider').addEventListener('input', function() {
+    const r = +this.value / 100;
+    document.getElementById('corrVal').textContent = r.toFixed(2);
+    chart.data.datasets[0].data = genData(r);
+    chart.update('none');
+    updateMatrix(r);
+  });
+  updateMatrix(0.6);
+});
+
+function checkQuiz() {
+  let score = 0;
+  document.querySelectorAll('.mc-opt').forEach(opt => opt.classList.remove('correct','wrong'));
+  [['q1','1'],['q2','1'],['q3','1']].forEach(([name, correct]) => {
+    const sel = document.querySelector(`input[name="${name}"]:checked`);
+    if (!sel) return;
+    const opt = sel.closest('.mc-opt');
+    if (sel.value === correct) { opt.classList.add('correct'); score++; }
+    else opt.classList.add('wrong');
+    document.querySelectorAll(`input[name="${name}"]`).forEach(r => {
+      if (r.value === correct) r.closest('.mc-opt').classList.add('correct');
+    });
+  });
+  Progress.set('02', score, 3);
+  const res = document.getElementById('quizResult');
+  res.classList.add('show');
+  if (score === 3) { res.className='quiz-result show good'; res.textContent=`מעולה! ${score}/3 נכון.`; }
+  else if (score >= 2) { res.className='quiz-result show ok'; res.textContent=`טוב! ${score}/3 נכון.`; }
+  else { res.className='quiz-result show bad'; res.textContent=`${score}/3 נכון. כדאי לחזור על החומר.`; }
+}
+
+function resetQuiz() {
+  document.querySelectorAll('input[type="radio"]').forEach(r => r.checked=false);
+  document.querySelectorAll('.mc-opt').forEach(o => o.classList.remove('correct','wrong'));
+  document.querySelectorAll('textarea').forEach(t => t.value='');
+  document.getElementById('quizResult').className='quiz-result';
+}
+</script>
+</body>
+</html>

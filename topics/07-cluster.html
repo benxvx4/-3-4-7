@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ניתוח אשכולות</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<link rel="stylesheet" href="../shared/style.css">
+</head>
+<body>
+<button class="hamburger" aria-label="תפריט">☰</button>
+<div class="site-layout">
+  <aside class="sidebar"></aside>
+  <main class="page-content">
+    <header class="page-header">
+      <div class="page-header-label">נושא 07</div>
+      <h1>ניתוח אשכולות</h1>
+      <div class="page-header-sub">קיבוץ תצפיות דומות — k-means ושיטות היררכיות</div>
+    </header>
+
+    <div class="card">
+      <div class="card-accent"></div>
+      <h2 class="section-title">עקרון ניתוח האשכולות</h2>
+      <p class="concept-text">
+        <span class="term">ניתוח אשכולות (Cluster Analysis)</span> מקבץ תצפיות לקבוצות (<em>אשכולות</em>) כך שתצפיות
+        <strong>בתוך אשכול</strong> דומות זו לזו, ותצפיות <strong>מאשכולות שונים</strong> שונות זו מזו.
+        זוהי שיטת למידה לא-מונחית (Unsupervised) — אין תוויות מוכנות מראש.
+      </p>
+      <div class="callout">
+        <div class="callout-title">k-Means — שלבי האלגוריתם</div>
+        1. בחר k מרכזים (centroids) אקראית<br>
+        2. שייך כל תצפית לאשכול עם המרכז הקרוב ביותר<br>
+        3. חשב מרכזים חדשים (ממוצע כל אשכול)<br>
+        4. חזור על 2–3 עד שמרכזים מתייצבים
+      </div>
+      <ul class="assumptions-list">
+        <li><strong>מרחק אוקלידי:</strong> מדד הדמיון הנפוץ ביותר בין תצפיות</li>
+        <li><strong>WSS (Within-cluster Sum of Squares):</strong> מדד פיזור פנימי — רוצים למזערו</li>
+        <li><strong>שיטת המרפק (Elbow Method):</strong> גרף WSS לפי k — בחר k שבו הירידה מאטה</li>
+        <li><strong>ניתוח היררכי:</strong> בונה עץ חלוקה (Dendrogram) מלמטה למעלה (Agglomerative)</li>
+        <li><strong>קישור Ward:</strong> מינימיזציה של WSS בכל מיזוג — נפוץ ומומלץ</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <div class="card-accent"></div>
+      <h2 class="section-title">נוסחאות מפתח</h2>
+
+      <div class="formula-card">
+        <div class="formula-name">מרחק אוקלידי בין שתי תצפיות</div>
+        <div class="formula-block">$$d(\mathbf{x}_i, \mathbf{x}_j) = \sqrt{\sum_{l=1}^{p}(x_{il} - x_{jl})^2} = \|\mathbf{x}_i - \mathbf{x}_j\|$$</div>
+        <div class="formula-legend">המרחק הגיאומטרי הישר בין שתי נקודות במרחב $p$-ממדי</div>
+      </div>
+
+      <div class="formula-card">
+        <div class="formula-name">WSS — Within-Cluster Sum of Squares</div>
+        <div class="formula-block">$$\text{WSS} = \sum_{k=1}^{K}\sum_{\mathbf{x}_i \in C_k}\|\mathbf{x}_i - \boldsymbol{\mu}_k\|^2$$</div>
+        <div class="formula-legend">$C_k$ — אשכול $k$ &nbsp;|&nbsp; $\boldsymbol{\mu}_k$ — מרכז אשכול $k$ &nbsp;|&nbsp; $K$ — מספר האשכולות</div>
+      </div>
+
+      <div class="formula-card">
+        <div class="formula-name">מדד הסילואט (Silhouette Score)</div>
+        <div class="formula-block">$$s(i) = \frac{b(i) - a(i)}{\max\{a(i), b(i)\}}$$</div>
+        <div class="formula-legend">$a(i)$ — מרחק ממוצע לחברי האשכול עצמו &nbsp;|&nbsp; $b(i)$ — מרחק ממוצע לאשכול הקרוב הבא &nbsp;|&nbsp; $s \in [-1, 1]$, גבוה = טוב</div>
+      </div>
+    </div>
+
+    <!-- VISUALIZATION -->
+    <div class="viz-card">
+      <h2 class="section-title">ויזואליזציה: k-Means אינטראקטיבי</h2>
+      <div class="viz-controls">
+        <div class="viz-control-group">
+          <label>מספר אשכולות k</label>
+          <input type="range" id="kSlider" min="1" max="5" step="1" value="3">
+        </div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <span class="viz-value-display" id="kVal">3</span>
+          <button class="btn btn-primary btn-sm" onclick="randomize()">אקראי מחדש</button>
+        </div>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:16px">
+        <div class="viz-canvas-wrap" style="flex:1;min-width:200px;height:260px">
+          <canvas id="clusterChart"></canvas>
+        </div>
+        <div class="viz-canvas-wrap" style="flex:1;min-width:200px;height:260px">
+          <canvas id="elbowChart"></canvas>
+        </div>
+      </div>
+      <div class="viz-caption">
+        <strong>שמאל:</strong> תצפיות צבועות לפי אשכולות, X מסמן מרכזים.
+        <strong>ימין:</strong> Elbow Plot — WSS לפי k.
+      </div>
+    </div>
+
+    <!-- QUIZ -->
+    <div class="quiz-card">
+      <div class="card-accent" style="background:linear-gradient(to bottom,#10b981,#059669)"></div>
+      <h2 class="section-title">שאלות תרגול</h2>
+
+      <div class="quiz-q">
+        <div class="quiz-q-num">שאלה 01</div>
+        <div class="quiz-q-text">k-Means מינימיזציה של:</div>
+        <div class="mc-opts">
+          <label class="mc-opt"><span class="mc-opt-label">מרחק בין אשכולות</span><input type="radio" name="q1" value="0"></label>
+          <label class="mc-opt"><span class="mc-opt-label">WSS — סכום ריבועי המרחקים מהמרכזים</span><input type="radio" name="q1" value="1"></label>
+          <label class="mc-opt"><span class="mc-opt-label">מספר האשכולות</span><input type="radio" name="q1" value="0"></label>
+        </div>
+      </div>
+
+      <div class="quiz-q">
+        <div class="quiz-q-num">שאלה 02</div>
+        <div class="quiz-q-text">מה החיסרון העיקרי של k-Means?</div>
+        <div class="mc-opts">
+          <label class="mc-opt"><span class="mc-opt-label">איטי מדי לנתונים גדולים</span><input type="radio" name="q2" value="0"></label>
+          <label class="mc-opt"><span class="mc-opt-label">יש לקבוע מראש את מספר האשכולות k</span><input type="radio" name="q2" value="1"></label>
+          <label class="mc-opt"><span class="mc-opt-label">עובד רק עם נתונים נורמליים</span><input type="radio" name="q2" value="0"></label>
+        </div>
+      </div>
+
+      <div class="quiz-q">
+        <div class="quiz-q-num">שאלה 03</div>
+        <div class="quiz-q-text">מדד הסילואט הקרוב ל-+1 מעיד על:</div>
+        <div class="mc-opts">
+          <label class="mc-opt"><span class="mc-opt-label">תצפית שממוקמת גרוע באשכול שלה</span><input type="radio" name="q3" value="0"></label>
+          <label class="mc-opt"><span class="mc-opt-label">תצפית שממוקמת היטב — קרובה לאשכול שלה ורחוקה מהאחרים</span><input type="radio" name="q3" value="1"></label>
+          <label class="mc-opt"><span class="mc-opt-label">יש רק אשכול אחד</span><input type="radio" name="q3" value="0"></label>
+        </div>
+      </div>
+
+      <div class="quiz-q">
+        <div class="quiz-q-num">שאלה 04 — פתוחה</div>
+        <div class="quiz-q-text">כיצד ניתן לאמת את תוצאות ניתוח האשכולות כאשר אין תוויות נכונות?</div>
+        <textarea class="open-inp" placeholder="כתב את תשובתך כאן..."></textarea>
+      </div>
+
+      <div class="quiz-q">
+        <div class="quiz-q-num">שאלה 05 — פתוחה</div>
+        <div class="quiz-q-text">מה ההבדל בין ניתוח אשכולות היררכי ל-k-Means? מתי תעדיף כל אחד מהם?</div>
+        <textarea class="open-inp" placeholder="כתב את תשובתך כאן..."></textarea>
+      </div>
+
+      <div class="quiz-actions">
+        <button class="btn btn-green" onclick="checkQuiz()">בדוק תשובות</button>
+        <button class="btn btn-sec" onclick="resetQuiz()">אפס</button>
+      </div>
+      <div class="quiz-result" id="quizResult"></div>
+    </div>
+
+    <div class="nav-footer">
+      <a href="06-pca.html" class="btn btn-sec">← נושא קודם</a>
+      <a href="08-discriminant.html" class="btn btn-primary">הנושא הבא: ניתוח מפלה ←</a>
+    </div>
+  </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="../shared/progress.js"></script>
+<script src="../shared/nav.js"></script>
+<script>
+const COLORS = ['rgba(46,117,182,0.7)','rgba(192,57,43,0.7)','rgba(26,122,74,0.7)','rgba(212,160,23,0.8)','rgba(113,53,178,0.7)'];
+const COLORS_BORDER = ['#2E75B6','#C0392B','#1A7A4A','#d4a017','#7135b2'];
+
+let pts = [], clusterChart, elbowChart;
+
+function genData() {
+  const centers = [[1,1],[4,5],[-2,4],[5,-1],[-3,-2]];
+  pts = [];
+  for (let c = 0; c < 5; c++) {
+    for (let i = 0; i < 20; i++) {
+      pts.push({
+        x: centers[c][0] + (Math.random()-0.5)*2.5,
+        y: centers[c][1] + (Math.random()-0.5)*2.5,
+      });
+    }
+  }
+}
+
+function dist(a, b) { return Math.sqrt((a.x-b.x)**2+(a.y-b.y)**2); }
+
+function kmeans(k) {
+  let centroids = pts.slice().sort(()=>Math.random()-0.5).slice(0,k).map(p=>({x:p.x,y:p.y}));
+  let labels = new Array(pts.length).fill(0);
+  for (let iter = 0; iter < 20; iter++) {
+    labels = pts.map(p => {
+      let minD = Infinity, best = 0;
+      centroids.forEach((c,i) => { const d=dist(p,c); if(d<minD){minD=d;best=i;} });
+      return best;
+    });
+    centroids = centroids.map((_,ci) => {
+      const members = pts.filter((_,i)=>labels[i]===ci);
+      if (!members.length) return centroids[ci];
+      return { x:members.reduce((a,p)=>a+p.x,0)/members.length, y:members.reduce((a,p)=>a+p.y,0)/members.length };
+    });
+  }
+  const wss = pts.reduce((a,p,i)=>a+dist(p,centroids[labels[i]])**2,0);
+  return { labels, centroids, wss };
+}
+
+function computeElbow() {
+  return [1,2,3,4,5].map(k => kmeans(k).wss);
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  renderMathInElement(document.body, {
+    delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]
+  });
+
+  genData();
+
+  const cCtx = document.getElementById('clusterChart').getContext('2d');
+  clusterChart = new Chart(cCtx, {
+    type:'scatter',
+    data:{datasets:[]},
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false}},
+      scales:{x:{min:-6,max:8},y:{min:-4,max:8}}
+    }
+  });
+
+  const eCtx = document.getElementById('elbowChart').getContext('2d');
+  elbowChart = new Chart(eCtx, {
+    type:'line',
+    data:{
+      labels:['1','2','3','4','5'],
+      datasets:[{label:'WSS',data:[],borderColor:'#2E75B6',backgroundColor:'rgba(46,117,182,0.1)',borderWidth:2,pointRadius:5,fill:true}]
+    },
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false}},
+      scales:{x:{title:{display:true,text:'k'}},y:{title:{display:true,text:'WSS'}}}
+    }
+  });
+
+  updateAll();
+
+  document.getElementById('kSlider').addEventListener('input', function() {
+    document.getElementById('kVal').textContent = this.value;
+    updateAll();
+  });
+});
+
+function updateAll() {
+  const k = +document.getElementById('kSlider').value;
+  const {labels, centroids} = kmeans(k);
+  const datasets = [];
+  for (let c = 0; c < k; c++) {
+    datasets.push({
+      label:`אשכול ${c+1}`,
+      data: pts.filter((_,i)=>labels[i]===c),
+      backgroundColor: COLORS[c],
+      pointRadius:5
+    });
+  }
+  datasets.push({
+    label:'מרכזים',
+    data: centroids,
+    backgroundColor:'rgba(0,0,0,0.8)',
+    pointRadius:10,
+    pointStyle:'crossRot',
+    borderWidth:3
+  });
+  clusterChart.data.datasets = datasets;
+  clusterChart.update('none');
+
+  const wssVals = computeElbow();
+  elbowChart.data.datasets[0].data = wssVals;
+  const highlight = elbowChart.data.datasets[0].backgroundColor;
+  elbowChart.data.datasets[0].pointBackgroundColor = wssVals.map((_,i)=>i===k-1?'#C0392B':'#2E75B6');
+  elbowChart.data.datasets[0].pointRadius = wssVals.map((_,i)=>i===k-1?8:4);
+  elbowChart.update('none');
+}
+
+function randomize() { genData(); updateAll(); }
+
+function checkQuiz(){
+  let score=0;
+  document.querySelectorAll('.mc-opt').forEach(o=>o.classList.remove('correct','wrong'));
+  [['q1','1'],['q2','1'],['q3','1']].forEach(([n,c])=>{
+    const s=document.querySelector(`input[name="${n}"]:checked`);
+    if(!s)return;
+    if(s.value===c){s.closest('.mc-opt').classList.add('correct');score++;}
+    else s.closest('.mc-opt').classList.add('wrong');
+    document.querySelectorAll(`input[name="${n}"]`).forEach(r=>{if(r.value===c)r.closest('.mc-opt').classList.add('correct');});
+  });
+  Progress.set('07',score,3);
+  const res=document.getElementById('quizResult');
+  if(score===3){res.className='quiz-result show good';res.textContent=`מעולה! ${score}/3`;}
+  else if(score>=2){res.className='quiz-result show ok';res.textContent=`טוב! ${score}/3`;}
+  else{res.className='quiz-result show bad';res.textContent=`${score}/3. כדאי לחזור.`;}
+}
+function resetQuiz(){
+  document.querySelectorAll('input[type="radio"]').forEach(r=>r.checked=false);
+  document.querySelectorAll('.mc-opt').forEach(o=>o.classList.remove('correct','wrong'));
+  document.querySelectorAll('textarea').forEach(t=>t.value='');
+  document.getElementById('quizResult').className='quiz-result';
+}
+</script>
+</body>
+</html>

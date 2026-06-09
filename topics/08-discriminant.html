@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ניתוח מפלה – LDA</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<link rel="stylesheet" href="../shared/style.css">
+</head>
+<body>
+<button class="hamburger" aria-label="תפריט">☰</button>
+<div class="site-layout">
+  <aside class="sidebar"></aside>
+  <main class="page-content">
+    <header class="page-header">
+      <div class="page-header-label">נושא 08</div>
+      <h1>ניתוח מפלה (LDA)</h1>
+      <div class="page-header-sub">Linear Discriminant Analysis — סיווג תצפיות לקבוצות ידועות מראש</div>
+    </header>
+
+    <div class="card">
+      <div class="card-accent"></div>
+      <h2 class="section-title">עקרון LDA</h2>
+      <p class="concept-text">
+        <span class="term">ניתוח מפלה לינארי (LDA)</span> מוצא את הציר הלינארי שמקסימיזציה את
+        <strong>ההפרדה בין קבוצות</strong> תוך מינימיזציה של הפיזור בתוך קבוצה.
+        בניגוד לניתוח אשכולות, כאן הקבוצות ידועות מראש — LDA הוא שיטה <em>מונחית</em>.
+      </p>
+      <div class="callout">
+        <div class="callout-title">LDA לעומת QDA</div>
+        <strong>LDA</strong> — מניח שמטריצות השונות של הקבוצות שוות ($\Sigma_1 = \Sigma_2$), גבול לינארי.<br>
+        <strong>QDA</strong> — מאפשר מטריצות שונות שונות, גבול ריבועי. גמיש יותר אך דורש יותר נתונים.
+      </div>
+      <ul class="assumptions-list">
+        <li><strong>נורמליות רב-משתנית:</strong> כל קבוצה מתפלגת נורמלית</li>
+        <li><strong>שוויון מטריצות שונות (LDA):</strong> $\boldsymbol{\Sigma}_1 = \boldsymbol{\Sigma}_2 = \cdots = \boldsymbol{\Sigma}_k$</li>
+        <li><strong>מרחק מהאלנוביס:</strong> המרחק מוצב בסקלה של ה-deviation הפנימי של כל קבוצה</li>
+        <li><strong>הסתברויות א-פריורי:</strong> $\pi_k$ — שכיחות הקבוצה באוכלוסייה</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <div class="card-accent"></div>
+      <h2 class="section-title">נוסחאות מפתח</h2>
+
+      <div class="formula-card">
+        <div class="formula-name">פונקציית המפלה הלינארית (LDA)</div>
+        <div class="formula-block">$$\delta_k(\mathbf{x}) = \mathbf{x}^T \boldsymbol{\Sigma}^{-1}\boldsymbol{\mu}_k - \frac{1}{2}\boldsymbol{\mu}_k^T\boldsymbol{\Sigma}^{-1}\boldsymbol{\mu}_k + \log \pi_k$$</div>
+        <div class="formula-legend">$\boldsymbol{\mu}_k$ — ממוצע קבוצה $k$ &nbsp;|&nbsp; $\boldsymbol{\Sigma}$ — מטריצת שונות משותפת &nbsp;|&nbsp; $\pi_k$ — הסתברות א-פריורי לקבוצה $k$</div>
+      </div>
+
+      <div class="formula-card">
+        <div class="formula-name">כלל הסיווג</div>
+        <div class="formula-block">$$\hat{k} = \arg\max_k \; \delta_k(\mathbf{x})$$</div>
+        <div class="formula-legend">מסווגים לקבוצה שנותנת את ערך פונקציית המפלה הגבוה ביותר</div>
+      </div>
+
+      <div class="formula-card">
+        <div class="formula-name">מרחק מהאלנוביס</div>
+        <div class="formula-block">$$D^2(\mathbf{x}, \boldsymbol{\mu}_k) = (\mathbf{x} - \boldsymbol{\mu}_k)^T \boldsymbol{\Sigma}^{-1} (\mathbf{x} - \boldsymbol{\mu}_k)$$</div>
+        <div class="formula-legend">מרחק מותאם לצורת פיזור הנתונים — לא מושפע מסקלה של משתנים</div>
+      </div>
+    </div>
+
+    <!-- VISUALIZATION -->
+    <div class="viz-card">
+      <h2 class="section-title">ויזואליזציה: גבול ההחלטה</h2>
+      <div class="viz-controls">
+        <div class="viz-control-group">
+          <label>הפרדה בין קבוצות</label>
+          <input type="range" id="sepSlider" min="1" max="8" step="0.5" value="3">
+        </div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <span style="font-size:13px;color:var(--muted)">הפרדה:</span>
+          <span class="viz-value-display" id="sepVal">3.0</span>
+        </div>
+      </div>
+      <div class="viz-canvas-wrap">
+        <canvas id="ldaChart"></canvas>
+      </div>
+      <div style="margin-top:14px">
+        <div style="font-size:13px;font-weight:700;color:var(--navy);margin-bottom:8px;text-align:center">מטריצת בלבול (Confusion Matrix)</div>
+        <div style="text-align:center">
+          <table class="confusion-matrix">
+            <tr>
+              <th></th><th>חיזוי: קבוצה A</th><th>חיזוי: קבוצה B</th>
+            </tr>
+            <tr>
+              <th>אמת: קבוצה A</th>
+              <td class="cm-tp" id="cTP">—</td>
+              <td class="cm-fn" id="cFN">—</td>
+            </tr>
+            <tr>
+              <th>אמת: קבוצה B</th>
+              <td class="cm-fp" id="cFP">—</td>
+              <td class="cm-tn" id="cTN">—</td>
+            </tr>
+          </table>
+        </div>
+        <div style="text-align:center;margin-top:8px">
+          <span style="font-size:13px;color:var(--muted)">דיוק: </span>
+          <span class="viz-value-display" id="accVal">—</span>
+        </div>
+      </div>
+      <div class="viz-caption">
+        <strong>מה רואים?</strong> ככל שההפרדה גדולה יותר, גבול ההחלטה האנכי מפריד בין הקבוצות בצורה נקייה יותר.
+        מטריצת הבלבול מציגה כמה תצפיות סווגו נכון ושגוי.
+      </div>
+    </div>
+
+    <!-- QUIZ -->
+    <div class="quiz-card">
+      <div class="card-accent" style="background:linear-gradient(to bottom,#10b981,#059669)"></div>
+      <h2 class="section-title">שאלות תרגול</h2>
+
+      <div class="quiz-q">
+        <div class="quiz-q-num">שאלה 01</div>
+        <div class="quiz-q-text">מה ההנחה המרכזית של LDA שמבדילה אותו מ-QDA?</div>
+        <div class="mc-opts">
+          <label class="mc-opt"><span class="mc-opt-label">מטריצות שונות שוות בין כל הקבוצות</span><input type="radio" name="q1" value="1"></label>
+          <label class="mc-opt"><span class="mc-opt-label">כל הקבוצות שוות בגודלן</span><input type="radio" name="q1" value="0"></label>
+          <label class="mc-opt"><span class="mc-opt-label">יש בדיוק שתי קבוצות</span><input type="radio" name="q1" value="0"></label>
+        </div>
+      </div>
+
+      <div class="quiz-q">
+        <div class="quiz-q-num">שאלה 02</div>
+        <div class="quiz-q-text">מה היתרון של מרחק מהאלנוביס על פני מרחק אוקלידי?</div>
+        <div class="mc-opts">
+          <label class="mc-opt"><span class="mc-opt-label">מהיר יותר לחישוב</span><input type="radio" name="q2" value="0"></label>
+          <label class="mc-opt"><span class="mc-opt-label">מתחשב בצורת פיזור הנתונים ואינו מושפע מסקלות שונות</span><input type="radio" name="q2" value="1"></label>
+          <label class="mc-opt"><span class="mc-opt-label">תמיד נותן ערכים קטנים יותר</span><input type="radio" name="q2" value="0"></label>
+        </div>
+      </div>
+
+      <div class="quiz-q">
+        <div class="quiz-q-num">שאלה 03</div>
+        <div class="quiz-q-text">מטריצת הבלבול (Confusion Matrix) מציגה:</div>
+        <div class="mc-opts">
+          <label class="mc-opt"><span class="mc-opt-label">את הפרמטרים של המודל</span><input type="radio" name="q3" value="0"></label>
+          <label class="mc-opt"><span class="mc-opt-label">את מספר הסיווגים הנכונים והשגויים לפי קבוצות</span><input type="radio" name="q3" value="1"></label>
+          <label class="mc-opt"><span class="mc-opt-label">את מרחקי מהאלנוביס</span><input type="radio" name="q3" value="0"></label>
+        </div>
+      </div>
+
+      <div class="quiz-q">
+        <div class="quiz-q-num">שאלה 04 — פתוחה</div>
+        <div class="quiz-q-text">מה ההבדל בין ניתוח מפלה לרגרסיה לוגיסטית? מתי תעדיף כל אחת?</div>
+        <textarea class="open-inp" placeholder="כתב את תשובתך כאן..."></textarea>
+      </div>
+
+      <div class="quiz-q">
+        <div class="quiz-q-num">שאלה 05 — פתוחה</div>
+        <div class="quiz-q-text">הסבר מה המשמעות של "False Positive" ו-"False Negative" וכיצד הם מאוזנים בבחירת גבול הכרעה.</div>
+        <textarea class="open-inp" placeholder="כתב את תשובתך כאן..."></textarea>
+      </div>
+
+      <div class="quiz-actions">
+        <button class="btn btn-green" onclick="checkQuiz()">בדוק תשובות</button>
+        <button class="btn btn-sec" onclick="resetQuiz()">אפס</button>
+      </div>
+      <div class="quiz-result" id="quizResult"></div>
+    </div>
+
+    <div class="nav-footer">
+      <a href="07-cluster.html" class="btn btn-sec">← נושא קודם</a>
+      <a href="09-manova.html" class="btn btn-primary">הנושא הבא: MANOVA ←</a>
+    </div>
+  </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="../shared/progress.js"></script>
+<script src="../shared/nav.js"></script>
+<script>
+let ldaChart;
+
+function genGroups(sep) {
+  const nEach = 40;
+  const A = Array.from({length:nEach},()=>({x:-sep/2+(Math.random()-0.5)*2, y:(Math.random()-0.5)*4}));
+  const B = Array.from({length:nEach},()=>({x: sep/2+(Math.random()-0.5)*2, y:(Math.random()-0.5)*4}));
+  return {A, B};
+}
+
+function computeConfusion(A, B, boundary) {
+  let tp=0, fn=0, fp=0, tn=0;
+  A.forEach(p => p.x <= boundary ? tp++ : fn++);
+  B.forEach(p => p.x > boundary ? tn++ : fp++);
+  return {tp, fn, fp, tn};
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  renderMathInElement(document.body, {
+    delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]
+  });
+
+  const ctx = document.getElementById('ldaChart').getContext('2d');
+  ldaChart = new Chart(ctx, {
+    type:'scatter',
+    data:{datasets:[]},
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      plugins:{legend:{position:'top', labels:{boxWidth:12,font:{size:12}}}},
+      scales:{x:{min:-8,max:8},y:{min:-4,max:4}}
+    }
+  });
+
+  function update() {
+    const sep = +document.getElementById('sepSlider').value;
+    document.getElementById('sepVal').textContent = sep.toFixed(1);
+    const {A,B} = genGroups(sep);
+    const boundary = 0;
+    ldaChart.data.datasets = [
+      { label:'קבוצה A', data:A, backgroundColor:'rgba(46,117,182,0.6)', pointRadius:5 },
+      { label:'קבוצה B', data:B, backgroundColor:'rgba(192,57,43,0.6)', pointRadius:5 },
+      { label:'גבול LDA', data:[{x:boundary,y:-4},{x:boundary,y:4}], type:'line', borderColor:'#1A7A4A', borderWidth:2.5, borderDash:[6,4], pointRadius:0, fill:false }
+    ];
+    ldaChart.update('none');
+
+    const {tp,fn,fp,tn} = computeConfusion(A, B, boundary);
+    document.getElementById('cTP').textContent = tp;
+    document.getElementById('cFN').textContent = fn;
+    document.getElementById('cFP').textContent = fp;
+    document.getElementById('cTN').textContent = tn;
+    const acc = ((tp+tn)/(tp+tn+fp+fn)*100).toFixed(1);
+    document.getElementById('accVal').textContent = acc + '%';
+  }
+
+  document.getElementById('sepSlider').addEventListener('input', update);
+  update();
+});
+
+function checkQuiz(){
+  let score=0;
+  document.querySelectorAll('.mc-opt').forEach(o=>o.classList.remove('correct','wrong'));
+  [['q1','1'],['q2','1'],['q3','1']].forEach(([n,c])=>{
+    const s=document.querySelector(`input[name="${n}"]:checked`);
+    if(!s)return;
+    if(s.value===c){s.closest('.mc-opt').classList.add('correct');score++;}
+    else s.closest('.mc-opt').classList.add('wrong');
+    document.querySelectorAll(`input[name="${n}"]`).forEach(r=>{if(r.value===c)r.closest('.mc-opt').classList.add('correct');});
+  });
+  Progress.set('08',score,3);
+  const res=document.getElementById('quizResult');
+  if(score===3){res.className='quiz-result show good';res.textContent=`מעולה! ${score}/3`;}
+  else if(score>=2){res.className='quiz-result show ok';res.textContent=`טוב! ${score}/3`;}
+  else{res.className='quiz-result show bad';res.textContent=`${score}/3. כדאי לחזור.`;}
+}
+function resetQuiz(){
+  document.querySelectorAll('input[type="radio"]').forEach(r=>r.checked=false);
+  document.querySelectorAll('.mc-opt').forEach(o=>o.classList.remove('correct','wrong'));
+  document.querySelectorAll('textarea').forEach(t=>t.value='');
+  document.getElementById('quizResult').className='quiz-result';
+}
+</script>
+</body>
+</html>

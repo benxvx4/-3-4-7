@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>מבוא לסטטיסטיקה רב-משתנית</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<link rel="stylesheet" href="../shared/style.css">
+</head>
+<body>
+<button class="hamburger" aria-label="תפריט">☰</button>
+
+<div class="site-layout">
+  <aside class="sidebar"></aside>
+
+  <main class="page-content">
+    <header class="page-header">
+      <div class="page-header-label">נושא 01</div>
+      <h1>מבוא לסטטיסטיקה רב-משתנית</h1>
+      <div class="page-header-sub">הבנת מושגי הבסיס: משתנים, תצפיות, ומטריצות נתונים</div>
+    </header>
+
+    <!-- CONCEPT -->
+    <div class="card">
+      <div class="card-accent"></div>
+      <h2 class="section-title">מה זו סטטיסטיקה רב-משתנית?</h2>
+      <p class="concept-text">
+        <span class="term">סטטיסטיקה רב-משתנית</span> עוסקת בניתוח נתונים שבהם כל תצפית מתוארת על ידי
+        <strong>יותר ממשתנה אחד</strong> בו-זמנית. בניגוד לסטטיסטיקה חד-משתנית (שבה בוחנים כל משתנה בנפרד),
+        הגישה הרב-משתנית מאפשרת לנו לנתח את <em>הקשרים ההדדיים</em> בין המשתנים.
+      </p>
+
+      <div class="callout">
+        <div class="callout-title">מתי משתמשים בזה?</div>
+        כאשר יש לנו מדידות מרובות על כל נבדק — למשל: גובה, משקל, גיל וציון בוחן — ואנחנו רוצים להבין
+        כיצד המשתנים הללו קשורים זה לזה ומשפיעים יחד על תוצאה מסוימת.
+      </div>
+
+      <p class="concept-text" style="margin-top:14px">
+        בסטטיסטיקה רב-משתנית, כל <span class="term">תצפית</span> מיוצגת כ<strong>וקטור</strong> של ערכים.
+        אוסף התצפיות נשמר ב<span class="term">מטריצת נתונים</span> $X$ בגודל $n \times p$,
+        כאשר $n$ הוא מספר התצפיות ו-$p$ הוא מספר המשתנים.
+      </p>
+
+      <h3 style="color:var(--navy);font-size:16px;margin:18px 0 10px">סוגי משתנים</h3>
+      <ul class="assumptions-list">
+        <li><strong>רציף (Continuous)</strong> — ערכים על פני סקלה רציפה (גובה, טמפרטורה, ציון)</li>
+        <li><strong>קטגורי (Categorical)</strong> — קבוצות נפרדות (מין, צבע, סוג טיפול)</li>
+        <li><strong>סדור (Ordinal)</strong> — קטגוריות עם סדר (דרגת שביעות רצון 1–5)</li>
+        <li><strong>בינארי (Binary)</strong> — שני ערכים בלבד (כן/לא, 0/1)</li>
+      </ul>
+    </div>
+
+    <!-- FORMULAS -->
+    <div class="card">
+      <div class="card-accent"></div>
+      <h2 class="section-title">נוסחאות מפתח</h2>
+
+      <div class="formula-card">
+        <div class="formula-name">וקטור תצפית בודדת</div>
+        <div class="formula-block">$$\mathbf{x} = \begin{pmatrix} x_1 \\ x_2 \\ \vdots \\ x_p \end{pmatrix}$$</div>
+        <div class="formula-legend">
+          <strong>x</strong> — וקטור עמודה של ערכי המשתנים עבור תצפית בודדת &nbsp;|&nbsp;
+          <strong>p</strong> — מספר המשתנים (ממדים)
+        </div>
+      </div>
+
+      <div class="formula-card">
+        <div class="formula-name">מטריצת הנתונים</div>
+        <div class="formula-block">$$\mathbf{X} = \begin{pmatrix} x_{11} & x_{12} & \cdots & x_{1p} \\ x_{21} & x_{22} & \cdots & x_{2p} \\ \vdots & \vdots & \ddots & \vdots \\ x_{n1} & x_{n2} & \cdots & x_{np} \end{pmatrix}$$</div>
+        <div class="formula-legend">
+          שורה $i$ = תצפית $i$ &nbsp;|&nbsp; עמודה $j$ = משתנה $j$ &nbsp;|&nbsp;
+          <strong>n</strong> = מספר תצפיות, <strong>p</strong> = מספר משתנים
+        </div>
+      </div>
+
+      <div class="formula-card">
+        <div class="formula-name">וקטור ממוצעים (centroid)</div>
+        <div class="formula-block">$$\bar{\mathbf{x}} = \frac{1}{n}\sum_{i=1}^{n}\mathbf{x}_i = \begin{pmatrix}\bar{x}_1 \\ \bar{x}_2 \\ \vdots \\ \bar{x}_p\end{pmatrix}$$</div>
+        <div class="formula-legend">
+          הממוצע של כל משתנה בנפרד, מאורגן כוקטור. נקודה זו נקראת <em>centroid</em> של הנתונים.
+        </div>
+      </div>
+    </div>
+
+    <!-- VISUALIZATION -->
+    <div class="viz-card">
+      <h2 class="section-title">ויזואליזציה: נתונים רב-משתניים</h2>
+      <p style="font-size:14px;color:var(--muted);margin-bottom:16px">
+        הזזת הסליידר מוסיפה ממד שלישי — מיוצג על ידי גודל הנקודות (bubble chart).
+      </p>
+      <div class="viz-controls">
+        <div class="viz-control-group">
+          <label>מספר ממדים מוצגים</label>
+          <input type="range" id="dimSlider" min="2" max="3" step="1" value="2">
+        </div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <span style="font-size:13px;color:var(--muted)">ממדים:</span>
+          <span class="viz-value-display" id="dimVal">2</span>
+        </div>
+      </div>
+      <div class="viz-canvas-wrap">
+        <canvas id="introChart"></canvas>
+      </div>
+      <div class="viz-caption">
+        <strong>מה רואים כאן?</strong> כל נקודה = תצפית בודדת. ציר X = משתנה 1 (גובה),
+        ציר Y = משתנה 2 (משקל), גודל הנקודה (כשנבחר) = משתנה 3 (גיל).
+      </div>
+    </div>
+
+    <!-- QUIZ -->
+    <div class="quiz-card">
+      <div class="card-accent" style="background:linear-gradient(to bottom,#10b981,#059669)"></div>
+      <h2 class="section-title">שאלות תרגול</h2>
+
+      <div class="quiz-q">
+        <div class="quiz-q-num">שאלה 01</div>
+        <div class="quiz-q-text">מה ההבדל העיקרי בין סטטיסטיקה חד-משתנית לרב-משתנית?</div>
+        <div class="mc-opts">
+          <label class="mc-opt"><span class="mc-opt-label">סטטיסטיקה רב-משתנית עוסקת בדגימות גדולות יותר</span><input type="radio" name="q1" value="0"></label>
+          <label class="mc-opt"><span class="mc-opt-label">סטטיסטיקה רב-משתנית מנתחת קשרים בין מספר משתנים בו-זמנית</span><input type="radio" name="q1" value="1"></label>
+          <label class="mc-opt"><span class="mc-opt-label">סטטיסטיקה רב-משתנית מתאימה רק לנתונים קטגוריים</span><input type="radio" name="q1" value="0"></label>
+        </div>
+      </div>
+
+      <div class="quiz-q">
+        <div class="quiz-q-num">שאלה 02</div>
+        <div class="quiz-q-text">מטריצת נתונים $\mathbf{X}$ בגודל $100 \times 5$ מייצגת:</div>
+        <div class="mc-opts">
+          <label class="mc-opt"><span class="mc-opt-label">100 משתנים ו-5 תצפיות</span><input type="radio" name="q2" value="0"></label>
+          <label class="mc-opt"><span class="mc-opt-label">5 משתנים ו-100 תצפיות</span><input type="radio" name="q2" value="1"></label>
+          <label class="mc-opt"><span class="mc-opt-label">500 תצפיות עם משתנה אחד</span><input type="radio" name="q2" value="0"></label>
+        </div>
+      </div>
+
+      <div class="quiz-q">
+        <div class="quiz-q-num">שאלה 03</div>
+        <div class="quiz-q-text">איזה מהמשתנים הבאים הוא <em>קטגורי</em>?</div>
+        <div class="mc-opts">
+          <label class="mc-opt"><span class="mc-opt-label">גובה בסנטימטרים</span><input type="radio" name="q3" value="0"></label>
+          <label class="mc-opt"><span class="mc-opt-label">ציון מבחן (0–100)</span><input type="radio" name="q3" value="0"></label>
+          <label class="mc-opt"><span class="mc-opt-label">צבע עיניים (חום, כחול, ירוק)</span><input type="radio" name="q3" value="1"></label>
+        </div>
+      </div>
+
+      <div class="quiz-q">
+        <div class="quiz-q-num">שאלה 04 — פתוחה</div>
+        <div class="quiz-q-text">תן דוגמה ממשית לבעיה שמחייבת שימוש בסטטיסטיקה רב-משתנית. הסבר מה הם המשתנים ומה השאלה שרוצים לענות עליה.</div>
+        <textarea class="open-inp" placeholder="כתב את תשובתך כאן..."></textarea>
+      </div>
+
+      <div class="quiz-q">
+        <div class="quiz-q-num">שאלה 05 — פתוחה</div>
+        <div class="quiz-q-text">מה המשמעות של ה-<em>centroid</em> (וקטור הממוצעים) בהקשר של נתונים רב-משתניים?</div>
+        <textarea class="open-inp" placeholder="כתב את תשובתך כאן..."></textarea>
+      </div>
+
+      <div class="quiz-actions">
+        <button class="btn btn-green" onclick="checkQuiz()">בדוק תשובות</button>
+        <button class="btn btn-sec" onclick="resetQuiz()">אפס</button>
+      </div>
+      <div class="quiz-result" id="quizResult"></div>
+    </div>
+
+    <!-- NAV FOOTER -->
+    <div class="nav-footer">
+      <a href="../index.html" class="btn btn-sec">← דף הבית</a>
+      <a href="02-covariance.html" class="btn btn-primary">הנושא הבא: מטריצת שונות ←</a>
+    </div>
+  </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="../shared/progress.js"></script>
+<script src="../shared/nav.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  renderMathInElement(document.body, {
+    delimiters: [{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]
+  });
+
+  // Generate random bivariate data
+  const n = 40;
+  const raw = Array.from({length: n}, () => ({
+    x: 155 + Math.random()*40,
+    y: 55 + Math.random()*40,
+    r: 15 + Math.random()*30
+  }));
+
+  const ctx = document.getElementById('introChart').getContext('2d');
+  let chart = new Chart(ctx, {
+    type: 'bubble',
+    data: {
+      datasets: [{
+        label: 'תצפיות',
+        data: raw.map(d => ({ x: d.x, y: d.y, r: 6 })),
+        backgroundColor: 'rgba(46,117,182,0.55)',
+        borderColor: 'rgba(27,58,107,0.8)',
+        borderWidth: 1,
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { title: { display: true, text: 'גובה (ס"מ)' } },
+        y: { title: { display: true, text: 'משקל (ק"ג)' } }
+      }
+    }
+  });
+
+  document.getElementById('dimSlider').addEventListener('input', function() {
+    const dims = +this.value;
+    document.getElementById('dimVal').textContent = dims;
+    chart.data.datasets[0].data = raw.map(d => ({
+      x: d.x, y: d.y,
+      r: dims === 3 ? d.r / 4 : 6
+    }));
+    chart.update();
+  });
+});
+
+const CORRECT = { q1: '1', q2: '1', q3: '1' };
+
+function checkQuiz() {
+  let score = 0;
+  document.querySelectorAll('.mc-opt').forEach(opt => {
+    opt.classList.remove('correct','wrong');
+  });
+  ['q1','q2','q3'].forEach(name => {
+    const selected = document.querySelector(`input[name="${name}"]:checked`);
+    if (!selected) return;
+    const opt = selected.closest('.mc-opt');
+    if (selected.value === '1') { opt.classList.add('correct'); score++; }
+    else opt.classList.add('wrong');
+    // also highlight correct answer
+    document.querySelectorAll(`input[name="${name}"]`).forEach(r => {
+      if (r.value === '1') r.closest('.mc-opt').classList.add('correct');
+    });
+  });
+
+  const total = 3;
+  Progress.set('01', score, total);
+  const res = document.getElementById('quizResult');
+  res.classList.add('show');
+  if (score === 3) { res.className = 'quiz-result show good'; res.textContent = `מעולה! ענית נכון על ${score}/${total} שאלות אמריקאיות.`; }
+  else if (score >= 2) { res.className = 'quiz-result show ok'; res.textContent = `טוב! ענית נכון על ${score}/${total}. עיין שוב בתשובות השגויות.`; }
+  else { res.className = 'quiz-result show bad'; res.textContent = `ענית נכון על ${score}/${total}. מומלץ לחזור על החומר.`; }
+}
+
+function resetQuiz() {
+  document.querySelectorAll('input[type="radio"]').forEach(r => r.checked = false);
+  document.querySelectorAll('.mc-opt').forEach(o => o.classList.remove('correct','wrong'));
+  document.querySelectorAll('textarea').forEach(t => t.value = '');
+  const res = document.getElementById('quizResult');
+  res.className = 'quiz-result';
+}
+</script>
+</body>
+</html>

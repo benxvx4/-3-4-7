@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>סטטיסטיקה רב-משתנית – קורס אינטראקטיבי</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared/style.css">
+</head>
+<body>
+<button class="hamburger" aria-label="תפריט">☰</button>
+
+<div class="site-layout">
+  <aside class="sidebar"></aside>
+
+  <main class="page-content">
+    <div class="home-hero">
+      <div class="home-hero-label">קורס אינטראקטיבי</div>
+      <h1>סטטיסטיקה רב-משתנית</h1>
+      <div class="home-hero-sub">9 נושאים, נוסחאות, ויזואליזציות אינטראקטיביות ושאלות תרגול</div>
+    </div>
+
+    <div class="home-progress-wrap" id="progressWrap">
+      <div class="home-progress-text" id="progressText">0/9 הושלמו</div>
+      <div class="home-progress-bar-wrap">
+        <div class="home-progress-bar-bg">
+          <div class="home-progress-bar-fill" id="progressFill" style="width:0%"></div>
+        </div>
+      </div>
+      <button class="btn btn-sec btn-sm" onclick="resetProgress()">אפס התקדמות</button>
+    </div>
+
+    <div class="topics-grid" id="topicsGrid"></div>
+  </main>
+</div>
+
+<script src="shared/progress.js"></script>
+<script src="shared/nav.js"></script>
+<script>
+const TOPIC_META = [
+  { id:'01', slug:'01-intro',              title:'מבוא לסטטיסטיקה רב-משתנית',       desc:'מה זו סטטיסטיקה רב-משתנית, וקטורים, סוגי משתנים' },
+  { id:'02', slug:'02-covariance',         title:'מטריצת שונות-שונות משותפת',        desc:'שונות, שונות משותפת, מטריצת Σ, מטריצת מתאם' },
+  { id:'03', slug:'03-multiple-regression',title:'רגרסיה מרובה',                     desc:'OLS, R², רב-קוויות, F-test, מקדמי רגרסיה' },
+  { id:'04', slug:'04-logistic-regression',title:'רגרסיה לוגיסטית',                  desc:'פונקציית סיגמואיד, יחס הסיכויים, גבול הכרעה' },
+  { id:'05', slug:'05-factor-analysis',    title:'ניתוח גורמים',                     desc:'גורמים סמויים, עומסי גורמים, רוטציית Varimax' },
+  { id:'06', slug:'06-pca',                title:'ניתוח רכיבים עיקריים (PCA)',       desc:'ערכים עצמיים, וקטורים עצמיים, פיזור מוסבר' },
+  { id:'07', slug:'07-cluster',            title:'ניתוח אשכולות',                    desc:'k-means, שיטות היררכיות, שיטת המרפק' },
+  { id:'08', slug:'08-discriminant',       title:'ניתוח מפלה (LDA)',                 desc:'פונקציית הסיווג, מרחק מהאלנוביס, מטריצת בלבול' },
+  { id:'09', slug:'09-manova',             title:'MANOVA',                           desc:'הרחבת ANOVA, למבדה של וילקס, הנחות רב-משתניות' },
+];
+
+function renderTopics() {
+  const allP = Progress.allTopics();
+  const progressMap = {};
+  allP.forEach(p => { progressMap[p.id] = p; });
+
+  const completed = allP.filter(p => p.completed).length;
+  const pct = Math.round((completed / 9) * 100);
+
+  document.getElementById('progressText').textContent = `${completed}/9 הושלמו`;
+  document.getElementById('progressFill').style.width = pct + '%';
+
+  const grid = document.getElementById('topicsGrid');
+  grid.innerHTML = TOPIC_META.map(t => {
+    const p = progressMap[t.id] || { completed: false, score: 0, total: 5 };
+    const scoreHtml = p.completed
+      ? `<div class="topic-card-score"><span class="done-badge">✓ הושלם — ${p.score}/${p.total}</span></div>`
+      : `<div class="topic-card-score">טרם הושלם</div>`;
+    const btnLabel = p.completed ? 'חזור' : (p.score > 0 ? 'המשך' : 'התחל');
+    const btnClass = p.completed ? 'btn-sec' : 'btn-primary';
+    return `<div class="topic-card${p.completed ? ' done' : ''}">
+      <div class="topic-card-num">נושא ${t.id}</div>
+      <div class="topic-card-title">${t.title}</div>
+      <div style="font-size:13px;color:var(--muted);margin-bottom:12px;line-height:1.5">${t.desc}</div>
+      ${scoreHtml}
+      <a href="topics/${t.slug}.html" class="btn ${btnClass} btn-sm">${btnLabel} ←</a>
+      <div class="topic-card-accent"></div>
+    </div>`;
+  }).join('');
+}
+
+function resetProgress() {
+  if (confirm('למחוק את כל ההתקדמות שלך?')) {
+    Progress.reset();
+    renderTopics();
+    document.querySelector('.sidebar').innerHTML = '';
+    document.dispatchEvent(new Event('DOMContentLoaded'));
+  }
+}
+
+document.addEventListener('DOMContentLoaded', renderTopics);
+</script>
+</body>
+</html>

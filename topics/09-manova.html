@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MANOVA</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<link rel="stylesheet" href="../shared/style.css">
+</head>
+<body>
+<button class="hamburger" aria-label="תפריט">☰</button>
+<div class="site-layout">
+  <aside class="sidebar"></aside>
+  <main class="page-content">
+    <header class="page-header">
+      <div class="page-header-label">נושא 09</div>
+      <h1>MANOVA</h1>
+      <div class="page-header-sub">Multivariate Analysis of Variance — בדיקת הבדלים בין קבוצות על פני מספר משתנים תלויים</div>
+    </header>
+
+    <div class="card">
+      <div class="card-accent"></div>
+      <h2 class="section-title">מה זו MANOVA?</h2>
+      <p class="concept-text">
+        <span class="term">MANOVA</span> מרחיבה את ANOVA לבדיקת הבדלים בין קבוצות כאשר יש
+        <strong>מספר משתנים תלויים</strong> בו-זמנית. במקום לבצע ANOVA נפרד לכל משתנה (ולהסתכן בשגיאת Type I מנופחת),
+        MANOVA בוחנת את כל המשתנים יחד, תוך התחשבות בקשרים ביניהם.
+      </p>
+      <div class="callout">
+        <div class="callout-title">מתי MANOVA עדיפה על מספר ANOVAs?</div>
+        1. מגינה על רמת השגיאה (Alpha) — לא צריך תיקון בונפרוני<br>
+        2. מגלה הבדלים שמוסתרים על ידי קשרים בין המשתנים<br>
+        3. בוחנת ממד שלם של תוצאות ולא כל משתנה בנפרד
+      </div>
+      <h3 style="color:var(--navy);font-size:16px;margin:18px 0 10px">הנחות MANOVA</h3>
+      <ul class="assumptions-list">
+        <li><strong>נורמליות רב-משתנית:</strong> כל קבוצה מתפלגת נורמלית ב-$p$ ממדים</li>
+        <li><strong>הומוגניות מטריצות שונות:</strong> $\boldsymbol{\Sigma}_1 = \boldsymbol{\Sigma}_2 = \cdots = \boldsymbol{\Sigma}_k$ (בדיקת Box's M)</li>
+        <li><strong>עצמאות תצפיות:</strong> תצפיות בלתי תלויות זו בזו</li>
+        <li><strong>היעדר outliers:</strong> רגיש לחריגים רב-משתניים</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <div class="card-accent"></div>
+      <h2 class="section-title">נוסחאות מפתח</h2>
+
+      <div class="formula-card">
+        <div class="formula-name">השערת האפס</div>
+        <div class="formula-block">$$H_0: \boldsymbol{\mu}_1 = \boldsymbol{\mu}_2 = \cdots = \boldsymbol{\mu}_k$$</div>
+        <div class="formula-legend">וקטורי הממוצעים של כל קבוצות שווים — אין הבדל בין קבוצות על שום משתנה תלוי</div>
+      </div>
+
+      <div class="formula-card">
+        <div class="formula-name">פירוק מטריצת השונות</div>
+        <div class="formula-block">$$\mathbf{T} = \mathbf{B} + \mathbf{W}$$</div>
+        <div class="formula-legend">$\mathbf{T}$ — סך הכל &nbsp;|&nbsp; $\mathbf{B}$ — בין קבוצות (Between-groups) &nbsp;|&nbsp; $\mathbf{W}$ — בתוך קבוצות (Within-groups)</div>
+      </div>
+
+      <div class="formula-card">
+        <div class="formula-name">למבדה של וילקס (Wilks' Lambda)</div>
+        <div class="formula-block">$$\Lambda = \frac{|\mathbf{W}|}{|\mathbf{B} + \mathbf{W}|} = \frac{|\mathbf{W}|}{|\mathbf{T}|} \in [0, 1]$$</div>
+        <div class="formula-legend">$\Lambda = 1$ — אין הבדל בין קבוצות &nbsp;|&nbsp; $\Lambda \approx 0$ — הפרדה מושלמת בין קבוצות &nbsp;|&nbsp; ערך קטן = F גדול = p קטן</div>
+      </div>
+
+      <div class="formula-card">
+        <div class="formula-name">מדדים נוספים</div>
+        <div class="formula-block">$$\text{Pillai's Trace} = \text{tr}[\mathbf{B}(\mathbf{B}+\mathbf{W})^{-1}]$$</div>
+        <div class="formula-legend">Pillai's Trace — עמיד יותר בפני הפרות הנחות &nbsp;|&nbsp; Hotelling's Trace — מדד נוסף לעוצמת הבדל</div>
+      </div>
+    </div>
+
+    <!-- VISUALIZATION -->
+    <div class="viz-card">
+      <h2 class="section-title">ויזואליזציה: הפרדת קבוצות ו-Wilks' Λ</h2>
+      <div class="viz-controls">
+        <div class="viz-control-group">
+          <label>הפרדה בין 3 קבוצות</label>
+          <input type="range" id="manovaSep" min="0" max="5" step="0.25" value="2">
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+          <div>
+            <span style="font-size:12px;color:var(--muted)">Wilks' Λ = </span>
+            <span class="viz-value-display" id="wilksVal">—</span>
+          </div>
+          <div>
+            <span style="font-size:12px;color:var(--muted)">p-value ≈ </span>
+            <span class="viz-value-display" id="pVal">—</span>
+          </div>
+        </div>
+      </div>
+      <div class="viz-canvas-wrap">
+        <canvas id="manovaChart"></canvas>
+      </div>
+      <div class="viz-caption">
+        <strong>מה רואים?</strong> 3 קבוצות עם 2 משתנים תלויים. ככל שההפרדה גדולה יותר,
+        Wilks' Λ מתקרב ל-0 ו-p-value יורד מתחת ל-0.05 (הפרש מובהק).
+      </div>
+    </div>
+
+    <!-- QUIZ -->
+    <div class="quiz-card">
+      <div class="card-accent" style="background:linear-gradient(to bottom,#10b981,#059669)"></div>
+      <h2 class="section-title">שאלות תרגול</h2>
+
+      <div class="quiz-q">
+        <div class="quiz-q-num">שאלה 01</div>
+        <div class="quiz-q-text">מה מדדת Wilks' Λ?</div>
+        <div class="mc-opts">
+          <label class="mc-opt"><span class="mc-opt-label">יחס שונות-בין-קבוצות לשונות-כוללת — ערך קטן = הפרדה טובה</span><input type="radio" name="q1" value="1"></label>
+          <label class="mc-opt"><span class="mc-opt-label">מספר הקבוצות</span><input type="radio" name="q1" value="0"></label>
+          <label class="mc-opt"><span class="mc-opt-label">גודל המדגם הנדרש</span><input type="radio" name="q1" value="0"></label>
+        </div>
+      </div>
+
+      <div class="quiz-q">
+        <div class="quiz-q-num">שאלה 02</div>
+        <div class="quiz-q-text">מדוע MANOVA עדיפה על מספר ANOVAs נפרדות?</div>
+        <div class="mc-opts">
+          <label class="mc-opt"><span class="mc-opt-label">כי MANOVA מהירה יותר</span><input type="radio" name="q2" value="0"></label>
+          <label class="mc-opt"><span class="mc-opt-label">כי היא מגינה על שגיאת Type I ומתחשבת בקשרים בין המשתנים</span><input type="radio" name="q2" value="1"></label>
+          <label class="mc-opt"><span class="mc-opt-label">כי ANOVA לא מתאימה לנתונים רציפים</span><input type="radio" name="q2" value="0"></label>
+        </div>
+      </div>
+
+      <div class="quiz-q">
+        <div class="quiz-q-num">שאלה 03</div>
+        <div class="quiz-q-text">מה ההנחה שנבדקת בבדיקת Box's M?</div>
+        <div class="mc-opts">
+          <label class="mc-opt"><span class="mc-opt-label">נורמליות רב-משתנית</span><input type="radio" name="q3" value="0"></label>
+          <label class="mc-opt"><span class="mc-opt-label">הומוגניות מטריצות השונות בין הקבוצות</span><input type="radio" name="q3" value="1"></label>
+          <label class="mc-opt"><span class="mc-opt-label">עצמאות התצפיות</span><input type="radio" name="q3" value="0"></label>
+        </div>
+      </div>
+
+      <div class="quiz-q">
+        <div class="quiz-q-num">שאלה 04 — פתוחה</div>
+        <div class="quiz-q-text">חוקרת בוחנת האם שלושה סוגי תוכניות טיפול משפיעים שונה על חרדה ועל דיכאון. הסבר מדוע MANOVA מתאימה לשאלת מחקר זו.</div>
+        <textarea class="open-inp" placeholder="כתב את תשובתך כאן..."></textarea>
+      </div>
+
+      <div class="quiz-q">
+        <div class="quiz-q-num">שאלה 05 — פתוחה</div>
+        <div class="quiz-q-text">מה עושים לאחר שמצאנו תוצאה מובהקת ב-MANOVA? מה הצעד הבא בניתוח?</div>
+        <textarea class="open-inp" placeholder="כתב את תשובתך כאן..."></textarea>
+      </div>
+
+      <div class="quiz-actions">
+        <button class="btn btn-green" onclick="checkQuiz()">בדוק תשובות</button>
+        <button class="btn btn-sec" onclick="resetQuiz()">אפס</button>
+      </div>
+      <div class="quiz-result" id="quizResult"></div>
+    </div>
+
+    <div class="nav-footer">
+      <a href="08-discriminant.html" class="btn btn-sec">← נושא קודם</a>
+      <a href="../index.html" class="btn btn-primary">חזרה לדף הבית ←</a>
+    </div>
+  </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="../shared/progress.js"></script>
+<script src="../shared/nav.js"></script>
+<script>
+let manovaChart;
+
+document.addEventListener('DOMContentLoaded', () => {
+  renderMathInElement(document.body, {
+    delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]
+  });
+
+  const ctx = document.getElementById('manovaChart').getContext('2d');
+  manovaChart = new Chart(ctx, {
+    type:'scatter',
+    data:{datasets:[]},
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{position:'top',labels:{boxWidth:12}}},
+      scales:{x:{min:-6,max:6,title:{display:true,text:'משתנה תלוי 1'}},y:{min:-6,max:6,title:{display:true,text:'משתנה תלוי 2'}}}
+    }
+  });
+
+  function genGroup(cx, cy, n=30) {
+    return Array.from({length:n},()=>({x:cx+(Math.random()-0.5)*2.5, y:cy+(Math.random()-0.5)*2.5}));
+  }
+
+  function approxWilks(sep) {
+    const maxSep = 5;
+    return Math.max(0.01, 1 - (sep/maxSep)**1.5 * 0.97).toFixed(3);
+  }
+
+  function approxP(wilks) {
+    const l = +wilks;
+    if (l > 0.8) return '> 0.20';
+    if (l > 0.5) return '≈ 0.10';
+    if (l > 0.3) return '≈ 0.05';
+    if (l > 0.15) return '< 0.01';
+    return '< 0.001';
+  }
+
+  function update() {
+    const sep = +document.getElementById('manovaSep').value;
+    const g1 = genGroup(-sep, 0);
+    const g2 = genGroup(0, sep);
+    const g3 = genGroup(sep, -sep*0.5);
+    manovaChart.data.datasets = [
+      { label:'קבוצה 1', data:g1, backgroundColor:'rgba(46,117,182,0.6)', pointRadius:5 },
+      { label:'קבוצה 2', data:g2, backgroundColor:'rgba(192,57,43,0.6)', pointRadius:5 },
+      { label:'קבוצה 3', data:g3, backgroundColor:'rgba(26,122,74,0.6)', pointRadius:5 },
+    ];
+    manovaChart.update('none');
+    const w = approxWilks(sep);
+    document.getElementById('wilksVal').textContent = w;
+    document.getElementById('pVal').textContent = approxP(w);
+    document.getElementById('wilksVal').style.background = +w < 0.3 ? '#1A7A4A' : '#2E75B6';
+  }
+
+  document.getElementById('manovaSep').addEventListener('input', update);
+  update();
+});
+
+function checkQuiz(){
+  let score=0;
+  document.querySelectorAll('.mc-opt').forEach(o=>o.classList.remove('correct','wrong'));
+  [['q1','1'],['q2','1'],['q3','1']].forEach(([n,c])=>{
+    const s=document.querySelector(`input[name="${n}"]:checked`);
+    if(!s)return;
+    if(s.value===c){s.closest('.mc-opt').classList.add('correct');score++;}
+    else s.closest('.mc-opt').classList.add('wrong');
+    document.querySelectorAll(`input[name="${n}"]`).forEach(r=>{if(r.value===c)r.closest('.mc-opt').classList.add('correct');});
+  });
+  Progress.set('09',score,3);
+  const res=document.getElementById('quizResult');
+  if(score===3){res.className='quiz-result show good';res.textContent=`מעולה! ${score}/3 — השלמת את הקורס!`;}
+  else if(score>=2){res.className='quiz-result show ok';res.textContent=`טוב! ${score}/3`;}
+  else{res.className='quiz-result show bad';res.textContent=`${score}/3. כדאי לחזור.`;}
+}
+function resetQuiz(){
+  document.querySelectorAll('input[type="radio"]').forEach(r=>r.checked=false);
+  document.querySelectorAll('.mc-opt').forEach(o=>o.classList.remove('correct','wrong'));
+  document.querySelectorAll('textarea').forEach(t=>t.value='');
+  document.getElementById('quizResult').className='quiz-result';
+}
+</script>
+</body>
+</html>

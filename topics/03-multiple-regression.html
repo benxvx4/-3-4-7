@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>רגרסיה מרובה</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<link rel="stylesheet" href="../shared/style.css">
+</head>
+<body>
+<button class="hamburger" aria-label="תפריט">☰</button>
+
+<div class="site-layout">
+  <aside class="sidebar"></aside>
+
+  <main class="page-content">
+    <header class="page-header">
+      <div class="page-header-label">נושא 03</div>
+      <h1>רגרסיה מרובה</h1>
+      <div class="page-header-sub">חיזוי משתנה תלוי על בסיס מספר משתנים בלתי-תלויים</div>
+    </header>
+
+    <div class="card">
+      <div class="card-accent"></div>
+      <h2 class="section-title">מה זו רגרסיה מרובה?</h2>
+      <p class="concept-text">
+        <span class="term">רגרסיה מרובה</span> מרחיבה את הרגרסיה הלינארית הפשוטה לשימוש במספר
+        <strong>משתנים בלתי-תלויים (מנבאים)</strong> לחיזוי משתנה תלוי רציף אחד.
+        המודל מניח קשר לינארי בין המנבאים לתוצאה.
+      </p>
+      <div class="callout">
+        <div class="callout-title">מתי משתמשים?</div>
+        כאשר רוצים לחזות תוצאה (כמו מחיר דירה, ציון בוחן, רמת שכר) על בסיס מספר גורמים בו-זמנית,
+        תוך שמירה על השפעת כל גורם בנפרד (controling).
+      </div>
+      <h3 style="color:var(--navy);font-size:16px;margin:18px 0 10px">הנחות המודל (Gauss-Markov)</h3>
+      <ul class="assumptions-list">
+        <li><strong>לינאריות:</strong> הקשר בין המנבאים לתוצאה הוא לינארי</li>
+        <li><strong>עצמאות שגיאות:</strong> שגיאות הניבוי אינן מתואמות</li>
+        <li><strong>הומוסקדסטיות:</strong> שונות שגיאות קבועה לאורך כל ערכי X</li>
+        <li><strong>נורמליות שגיאות:</strong> שגיאות מתפלגות נורמלית (לצורך בדיקת השערות)</li>
+        <li><strong>אין רב-קוויות:</strong> המנבאים אינם מתואמים מאוד זה עם זה</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <div class="card-accent"></div>
+      <h2 class="section-title">נוסחאות מפתח</h2>
+
+      <div class="formula-card">
+        <div class="formula-name">מודל הרגרסיה המרובה</div>
+        <div class="formula-block">$$y = \beta_0 + \beta_1 x_1 + \beta_2 x_2 + \cdots + \beta_p x_p + \varepsilon$$</div>
+        <div class="formula-legend">$\beta_0$ — חותך &nbsp;|&nbsp; $\beta_j$ — מקדם רגרסיה של מנבא $j$ &nbsp;|&nbsp; $\varepsilon \sim N(0,\sigma^2)$ — שגיאה</div>
+      </div>
+
+      <div class="formula-card">
+        <div class="formula-name">אומדן OLS (ריבועים פחותים רגילים)</div>
+        <div class="formula-block">$$\hat{\boldsymbol{\beta}} = (\mathbf{X}^T\mathbf{X})^{-1}\mathbf{X}^T\mathbf{y}$$</div>
+        <div class="formula-legend">$\mathbf{X}$ — מטריצת עיצוב (כולל עמודת 1 לחותך) &nbsp;|&nbsp; $\mathbf{y}$ — וקטור התוצאות</div>
+      </div>
+
+      <div class="formula-card">
+        <div class="formula-name">מקדם $R^2$ (מקדם הדטרמינציה)</div>
+        <div class="formula-block">$$R^2 = 1 - \frac{SS_{res}}{SS_{tot}} = 1 - \frac{\sum(y_i-\hat{y}_i)^2}{\sum(y_i-\bar{y})^2}$$</div>
+        <div class="formula-legend">$R^2 \in [0,1]$ — שיעור השונות שהמודל מסביר &nbsp;|&nbsp; $R^2=1$ מודל מושלם &nbsp;|&nbsp; $R^2=0$ המודל לא מסביר דבר</div>
+      </div>
+
+      <div class="formula-card">
+        <div class="formula-name">$R^2$ מתוקן (Adjusted)</div>
+        <div class="formula-block">$$R^2_{adj} = 1 - \frac{(1-R^2)(n-1)}{n-p-1}$$</div>
+        <div class="formula-legend">מתקן על מספר המנבאים $p$. מונע ניפוח מלאכותי של $R^2$ עם הוספת משתנים.</div>
+      </div>
+    </div>
+
+    <!-- VISUALIZATION -->
+    <div class="viz-card">
+      <h2 class="section-title">ויזואליזציה: רגרסיה אינטראקטיבית</h2>
+      <p style="font-size:14px;color:var(--muted);margin-bottom:16px">שנה את מקדמי הרגרסיה וצפה בשינוי הקו ובערך ה-R²</p>
+      <div class="viz-controls">
+        <div class="viz-control-group">
+          <label>חותך β₀</label>
+          <input type="range" id="b0" min="-3" max="3" step="0.1" value="0">
+        </div>
+        <div class="viz-control-group">
+          <label>מקדם β₁</label>
+          <input type="range" id="b1" min="-2" max="2" step="0.1" value="1">
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <span style="font-size:13px;color:var(--muted)">R² =</span>
+          <span class="viz-value-display" id="r2val">—</span>
+          <span style="font-size:13px;color:var(--muted)">ŷ = </span>
+          <span class="viz-value-display" id="eqval">—</span>
+        </div>
+      </div>
+      <div class="viz-canvas-wrap">
+        <canvas id="regChart"></canvas>
+      </div>
+      <div class="viz-caption">
+        <strong>מה רואים?</strong> הנקודות הכחולות הן הנתונים. קו הרגרסיה (אדום) נקבע לפי β₀ + β₁·x.
+        ה-R² מציג כמה מהשונות הכוללת המודל שלך מסביר.
+      </div>
+    </div>
+
+    <!-- QUIZ -->
+    <div class="quiz-card">
+      <div class="card-accent" style="background:linear-gradient(to bottom,#10b981,#059669)"></div>
+      <h2 class="section-title">שאלות תרגול</h2>
+
+      <div class="quiz-q">
+        <div class="quiz-q-num">שאלה 01</div>
+        <div class="quiz-q-text">ב-OLS, מה המטרה של האלגוריתם?</div>
+        <div class="mc-opts">
+          <label class="mc-opt"><span class="mc-opt-label">למקסם את R²</span><input type="radio" name="q1" value="0"></label>
+          <label class="mc-opt"><span class="mc-opt-label">למזעור סכום ריבועי השגיאות</span><input type="radio" name="q1" value="1"></label>
+          <label class="mc-opt"><span class="mc-opt-label">למקסם את מספר המנבאים</span><input type="radio" name="q1" value="0"></label>
+        </div>
+      </div>
+
+      <div class="quiz-q">
+        <div class="quiz-q-num">שאלה 02</div>
+        <div class="quiz-q-text">מדוע ה-R² המתוקן עדיף על R² הרגיל כשמשווים מודלים?</div>
+        <div class="mc-opts">
+          <label class="mc-opt"><span class="mc-opt-label">כי הוא תמיד גבוה יותר</span><input type="radio" name="q2" value="0"></label>
+          <label class="mc-opt"><span class="mc-opt-label">כי הוא מעניש על הוספת משתנים שאינם תורמים</span><input type="radio" name="q2" value="1"></label>
+          <label class="mc-opt"><span class="mc-opt-label">כי הוא לא תלוי בגודל המדגם</span><input type="radio" name="q2" value="0"></label>
+        </div>
+      </div>
+
+      <div class="quiz-q">
+        <div class="quiz-q-num">שאלה 03</div>
+        <div class="quiz-q-text">מה הבעיה ב<em>רב-קוויות</em> (Multicollinearity)?</div>
+        <div class="mc-opts">
+          <label class="mc-opt"><span class="mc-opt-label">R² מופחת</span><input type="radio" name="q3" value="0"></label>
+          <label class="mc-opt"><span class="mc-opt-label">אומדני המקדמים הופכים לא יציבים וקשים לפרשנות</span><input type="radio" name="q3" value="1"></label>
+          <label class="mc-opt"><span class="mc-opt-label">הנתונים כבר לא נורמלים</span><input type="radio" name="q3" value="0"></label>
+        </div>
+      </div>
+
+      <div class="quiz-q">
+        <div class="quiz-q-num">שאלה 04 — פתוחה</div>
+        <div class="quiz-q-text">במחקר על מחיר דירות: שטח (מ"ר), קומה, ומספר חדרים הם המנבאים. מה הבעיה האפשרית עם מנבאים אלו ומדוע?</div>
+        <textarea class="open-inp" placeholder="כתב את תשובתך כאן..."></textarea>
+      </div>
+
+      <div class="quiz-q">
+        <div class="quiz-q-num">שאלה 05 — פתוחה</div>
+        <div class="quiz-q-text">הסבר במילים פשוטות מה משמעות מקדם $\beta_1 = 2.5$ במודל רגרסיה שמנבא ציון בוחן מתוך שעות לימוד.</div>
+        <textarea class="open-inp" placeholder="כתב את תשובתך כאן..."></textarea>
+      </div>
+
+      <div class="quiz-actions">
+        <button class="btn btn-green" onclick="checkQuiz()">בדוק תשובות</button>
+        <button class="btn btn-sec" onclick="resetQuiz()">אפס</button>
+      </div>
+      <div class="quiz-result" id="quizResult"></div>
+    </div>
+
+    <div class="nav-footer">
+      <a href="02-covariance.html" class="btn btn-sec">← נושא קודם</a>
+      <a href="04-logistic-regression.html" class="btn btn-primary">הנושא הבא: רגרסיה לוגיסטית ←</a>
+    </div>
+  </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="../shared/progress.js"></script>
+<script src="../shared/nav.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  renderMathInElement(document.body, {
+    delimiters: [{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]
+  });
+
+  const n = 50;
+  const xs = Array.from({length:n}, () => (Math.random()-0.5)*6);
+  const trueB1 = 1.2, trueNoise = 1.2;
+  const ys = xs.map(x => trueB1*x + (Math.random()-0.5)*trueNoise*4);
+
+  const ctx = document.getElementById('regChart').getContext('2d');
+  let chart = new Chart(ctx, {
+    type: 'scatter',
+    data: {
+      datasets: [
+        { label:'נתונים', data: xs.map((x,i)=>({x,y:ys[i]})), backgroundColor:'rgba(46,117,182,0.55)', pointRadius:5 },
+        { label:'קו רגרסיה', data:[], borderColor:'#C0392B', borderWidth:2.5, pointRadius:0, type:'line', fill:false }
+      ]
+    },
+    options: {
+      responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{display:false} },
+      scales: {
+        x:{ min:-4, max:4, title:{display:true,text:'X (מנבא)'} },
+        y:{ min:-6, max:6, title:{display:true,text:'Y (תוצאה)'} }
+      }
+    }
+  });
+
+  function computeR2(b0, b1) {
+    const ybar = ys.reduce((a,b)=>a+b,0)/n;
+    const ssTot = ys.reduce((a,y)=>a+(y-ybar)**2,0);
+    const ssRes = xs.reduce((a,x,i)=>a+(ys[i]-(b0+b1*x))**2,0);
+    return Math.max(0, 1 - ssRes/ssTot);
+  }
+
+  function update() {
+    const b0 = +document.getElementById('b0').value;
+    const b1 = +document.getElementById('b1').value;
+    const lineData = [-4,4].map(x=>({x,y:b0+b1*x}));
+    chart.data.datasets[1].data = lineData;
+    chart.update('none');
+    const r2 = computeR2(b0, b1);
+    document.getElementById('r2val').textContent = r2.toFixed(3);
+    document.getElementById('eqval').textContent = `${b0>=0?'':'-'}${Math.abs(b0).toFixed(1)} + ${b1.toFixed(1)}·x`;
+  }
+
+  ['b0','b1'].forEach(id => document.getElementById(id).addEventListener('input', update));
+  update();
+});
+
+function checkQuiz() {
+  let score = 0;
+  document.querySelectorAll('.mc-opt').forEach(o => o.classList.remove('correct','wrong'));
+  [['q1','1'],['q2','1'],['q3','1']].forEach(([n,c]) => {
+    const s = document.querySelector(`input[name="${n}"]:checked`);
+    if (!s) return;
+    if (s.value===c){s.closest('.mc-opt').classList.add('correct');score++;}
+    else s.closest('.mc-opt').classList.add('wrong');
+    document.querySelectorAll(`input[name="${n}"]`).forEach(r=>{if(r.value===c)r.closest('.mc-opt').classList.add('correct');});
+  });
+  Progress.set('03',score,3);
+  const res=document.getElementById('quizResult');
+  if(score===3){res.className='quiz-result show good';res.textContent=`מעולה! ${score}/3`;}
+  else if(score>=2){res.className='quiz-result show ok';res.textContent=`טוב! ${score}/3`;}
+  else{res.className='quiz-result show bad';res.textContent=`${score}/3. כדאי לחזור.`;}
+}
+function resetQuiz(){
+  document.querySelectorAll('input[type="radio"]').forEach(r=>r.checked=false);
+  document.querySelectorAll('.mc-opt').forEach(o=>o.classList.remove('correct','wrong'));
+  document.querySelectorAll('textarea').forEach(t=>t.value='');
+  document.getElementById('quizResult').className='quiz-result';
+}
+</script>
+</body>
+</html>

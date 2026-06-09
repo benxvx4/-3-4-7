@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ניתוח גורמים</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<link rel="stylesheet" href="../shared/style.css">
+</head>
+<body>
+<button class="hamburger" aria-label="תפריט">☰</button>
+<div class="site-layout">
+  <aside class="sidebar"></aside>
+  <main class="page-content">
+    <header class="page-header">
+      <div class="page-header-label">נושא 05</div>
+      <h1>ניתוח גורמים</h1>
+      <div class="page-header-sub">גילוי מבנה סמוי: גורמים משותפים המסבירים את הקשרים בין המשתנים</div>
+    </header>
+
+    <div class="card">
+      <div class="card-accent"></div>
+      <h2 class="section-title">עקרון הניתוח</h2>
+      <p class="concept-text">
+        <span class="term">ניתוח גורמים (Factor Analysis)</span> מניח שהמשתנים הנצפים הם שילוב לינארי של
+        <strong>גורמים סמויים (Latent Factors)</strong> שאינם נמדדים ישירות.
+        הגורמים מייצגים מבנים בלתי-נצפים כמו "אינטליגנציה", "מוטיבציה" או "כושר פיזי".
+      </p>
+      <div class="callout">
+        <div class="callout-title">הבדל מ-PCA</div>
+        בעוד PCA מחפש כיוונים של פיזור מקסימלי, ניתוח גורמים מחפש <strong>גורמים סמויים</strong>
+        שמסבירים את ה<em>קשרים</em> בין המשתנים. PCA הוא תיאורי; ניתוח גורמים הוא מודל.
+      </div>
+      <h3 style="color:var(--navy);font-size:16px;margin:18px 0 10px">מושגי מפתח</h3>
+      <ul class="assumptions-list">
+        <li><strong>עומס גורם (Factor Loading):</strong> עוצמת הקשר בין משתנה לגורם ($\lambda_{ij}$)</li>
+        <li><strong>קומונליות (Communality):</strong> שיעור השונות של משתנה שמוסבר על ידי הגורמים המשותפים</li>
+        <li><strong>ייחודיות (Uniqueness):</strong> השונות שאינה מוסברת = $1 - h_i^2$</li>
+        <li><strong>רוטציית Varimax:</strong> סיבוב הגורמים להפיכתם לפרשניים יותר (עומסים גבוהים או נמוכים, לא בינוניים)</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <div class="card-accent"></div>
+      <h2 class="section-title">נוסחאות מפתח</h2>
+
+      <div class="formula-card">
+        <div class="formula-name">מודל הגורמים</div>
+        <div class="formula-block">$$\mathbf{x} = \boldsymbol{\Lambda}\mathbf{f} + \boldsymbol{\varepsilon}$$</div>
+        <div class="formula-legend">$\mathbf{x}$ — וקטור משתנים נצפים &nbsp;|&nbsp; $\boldsymbol{\Lambda}$ — מטריצת עומסי גורמים &nbsp;|&nbsp; $\mathbf{f}$ — וקטור גורמים סמויים &nbsp;|&nbsp; $\boldsymbol{\varepsilon}$ — שגיאה ייחודית</div>
+      </div>
+
+      <div class="formula-card">
+        <div class="formula-name">קומונליות</div>
+        <div class="formula-block">$$h_i^2 = \sum_{j=1}^{m} \lambda_{ij}^2$$</div>
+        <div class="formula-legend">סכום ריבועי עומסי הגורם של משתנה $i$ על פני כל $m$ הגורמים. $h_i^2 \in [0,1]$</div>
+      </div>
+
+      <div class="formula-card">
+        <div class="formula-name">שחזור מטריצת המתאם</div>
+        <div class="formula-block">$$\mathbf{R} \approx \boldsymbol{\Lambda}\boldsymbol{\Lambda}^T + \boldsymbol{\Psi}$$</div>
+        <div class="formula-legend">$\boldsymbol{\Psi}$ — מטריצת שגיאות ייחודיות (אלכסונית). הגורמים מסבירים את הקשרים בין המשתנים.</div>
+      </div>
+    </div>
+
+    <!-- VISUALIZATION -->
+    <div class="viz-card">
+      <h2 class="section-title">ויזואליזציה: עומסי גורמים</h2>
+      <p style="font-size:14px;color:var(--muted);margin-bottom:16px">
+        גרף עכביש (radar) של עומסי 3 גורמים על 6 משתנים. לחץ על הכפתור לראות את השינוי לאחר רוטציה.
+      </p>
+      <div class="viz-controls">
+        <div class="viz-control-group">
+          <label>תצוגה</label>
+          <div style="display:flex;gap:8px">
+            <button class="toggle-btn active" id="btnBefore" onclick="showLoadings('before')">לפני רוטציה</button>
+            <button class="toggle-btn" id="btnAfter" onclick="showLoadings('after')">לאחר Varimax</button>
+          </div>
+        </div>
+      </div>
+      <div class="viz-canvas-wrap" style="height:320px">
+        <canvas id="factorChart"></canvas>
+      </div>
+      <div class="viz-caption">
+        <strong>מה רואים?</strong> לאחר רוטציית Varimax, עומסי הגורמים הופכים לברורים יותר —
+        כל משתנה נטען בעיקר על גורם אחד ולא על כולם.
+      </div>
+    </div>
+
+    <!-- QUIZ -->
+    <div class="quiz-card">
+      <div class="card-accent" style="background:linear-gradient(to bottom,#10b981,#059669)"></div>
+      <h2 class="section-title">שאלות תרגול</h2>
+
+      <div class="quiz-q">
+        <div class="quiz-q-num">שאלה 01</div>
+        <div class="quiz-q-text">מה מייצג "עומס גורם" (factor loading) גבוה?</div>
+        <div class="mc-opts">
+          <label class="mc-opt"><span class="mc-opt-label">הגורם מסביר שיעור גבוה מהשונות של המשתנה</span><input type="radio" name="q1" value="1"></label>
+          <label class="mc-opt"><span class="mc-opt-label">הגורם אינו קשור למשתנה</span><input type="radio" name="q1" value="0"></label>
+          <label class="mc-opt"><span class="mc-opt-label">יש הרבה גורמים סמויים</span><input type="radio" name="q1" value="0"></label>
+        </div>
+      </div>
+
+      <div class="quiz-q">
+        <div class="quiz-q-num">שאלה 02</div>
+        <div class="quiz-q-text">מה מטרת רוטציית Varimax?</div>
+        <div class="mc-opts">
+          <label class="mc-opt"><span class="mc-opt-label">להגדיל את מספר הגורמים</span><input type="radio" name="q2" value="0"></label>
+          <label class="mc-opt"><span class="mc-opt-label">להפוך את עומסי הגורמים לפרשניים יותר (קרובים ל-0 או ל-1)</span><input type="radio" name="q2" value="1"></label>
+          <label class="mc-opt"><span class="mc-opt-label">להוסיף משתנים חדשים לניתוח</span><input type="radio" name="q2" value="0"></label>
+        </div>
+      </div>
+
+      <div class="quiz-q">
+        <div class="quiz-q-num">שאלה 03</div>
+        <div class="quiz-q-text">קומונליות של 0.8 פירושה:</div>
+        <div class="mc-opts">
+          <label class="mc-opt"><span class="mc-opt-label">80% מהשונות של המשתנה מוסברת על ידי הגורמים המשותפים</span><input type="radio" name="q3" value="1"></label>
+          <label class="mc-opt"><span class="mc-opt-label">יש 8 גורמים במודל</span><input type="radio" name="q3" value="0"></label>
+          <label class="mc-opt"><span class="mc-opt-label">המשתנה אינו מתואם עם הגורמים</span><input type="radio" name="q3" value="0"></label>
+        </div>
+      </div>
+
+      <div class="quiz-q">
+        <div class="quiz-q-num">שאלה 04 — פתוחה</div>
+        <div class="quiz-q-text">תן דוגמה מהתחום שלך לניתוח גורמים: מה הם המשתנים הנצפים ומה יכולים להיות הגורמים הסמויים?</div>
+        <textarea class="open-inp" placeholder="כתב את תשובתך כאן..."></textarea>
+      </div>
+
+      <div class="quiz-q">
+        <div class="quiz-q-num">שאלה 05 — פתוחה</div>
+        <div class="quiz-q-text">הסבר את ההבדל בין EFA (Exploratory Factor Analysis) ל-CFA (Confirmatory Factor Analysis).</div>
+        <textarea class="open-inp" placeholder="כתב את תשובתך כאן..."></textarea>
+      </div>
+
+      <div class="quiz-actions">
+        <button class="btn btn-green" onclick="checkQuiz()">בדוק תשובות</button>
+        <button class="btn btn-sec" onclick="resetQuiz()">אפס</button>
+      </div>
+      <div class="quiz-result" id="quizResult"></div>
+    </div>
+
+    <div class="nav-footer">
+      <a href="04-logistic-regression.html" class="btn btn-sec">← נושא קודם</a>
+      <a href="06-pca.html" class="btn btn-primary">הנושא הבא: PCA ←</a>
+    </div>
+  </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="../shared/progress.js"></script>
+<script src="../shared/nav.js"></script>
+<script>
+const labels = ['זיכרון','הבנה','חשבון','מילולי','מרחבי','מהירות'];
+
+const BEFORE = [
+  { label:'גורם 1', data:[0.6,0.5,0.7,0.4,0.5,0.6], borderColor:'#2E75B6', backgroundColor:'rgba(46,117,182,0.15)' },
+  { label:'גורם 2', data:[0.5,0.6,0.4,0.7,0.6,0.3], borderColor:'#C0392B', backgroundColor:'rgba(192,57,43,0.10)' },
+  { label:'גורם 3', data:[0.4,0.3,0.5,0.3,0.7,0.8], borderColor:'#1A7A4A', backgroundColor:'rgba(26,122,74,0.10)' },
+];
+
+const AFTER = [
+  { label:'גורם 1 (מתמטי)', data:[0.8,0.2,0.9,0.1,0.2,0.1], borderColor:'#2E75B6', backgroundColor:'rgba(46,117,182,0.15)' },
+  { label:'גורם 2 (מילולי)', data:[0.1,0.8,0.1,0.9,0.2,0.2], borderColor:'#C0392B', backgroundColor:'rgba(192,57,43,0.10)' },
+  { label:'גורם 3 (מהירות)', data:[0.2,0.1,0.1,0.1,0.85,0.9], borderColor:'#1A7A4A', backgroundColor:'rgba(26,122,74,0.10)' },
+];
+
+let chart;
+document.addEventListener('DOMContentLoaded', () => {
+  renderMathInElement(document.body, {
+    delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]
+  });
+
+  const ctx = document.getElementById('factorChart').getContext('2d');
+  chart = new Chart(ctx, {
+    type:'radar',
+    data: { labels, datasets: BEFORE.map(d=>({...d, pointRadius:4, borderWidth:2})) },
+    options: {
+      responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{position:'top'} },
+      scales: { r:{ min:0, max:1, ticks:{stepSize:0.2}, grid:{color:'rgba(0,0,0,0.1)'} } }
+    }
+  });
+});
+
+function showLoadings(mode) {
+  const src = mode==='before' ? BEFORE : AFTER;
+  chart.data.datasets = src.map(d=>({...d, pointRadius:4, borderWidth:2}));
+  chart.update();
+  document.getElementById('btnBefore').classList.toggle('active', mode==='before');
+  document.getElementById('btnAfter').classList.toggle('active', mode==='after');
+}
+
+function checkQuiz(){
+  let score=0;
+  document.querySelectorAll('.mc-opt').forEach(o=>o.classList.remove('correct','wrong'));
+  [['q1','1'],['q2','1'],['q3','1']].forEach(([n,c])=>{
+    const s=document.querySelector(`input[name="${n}"]:checked`);
+    if(!s)return;
+    if(s.value===c){s.closest('.mc-opt').classList.add('correct');score++;}
+    else s.closest('.mc-opt').classList.add('wrong');
+    document.querySelectorAll(`input[name="${n}"]`).forEach(r=>{if(r.value===c)r.closest('.mc-opt').classList.add('correct');});
+  });
+  Progress.set('05',score,3);
+  const res=document.getElementById('quizResult');
+  if(score===3){res.className='quiz-result show good';res.textContent=`מעולה! ${score}/3`;}
+  else if(score>=2){res.className='quiz-result show ok';res.textContent=`טוב! ${score}/3`;}
+  else{res.className='quiz-result show bad';res.textContent=`${score}/3. כדאי לחזור.`;}
+}
+function resetQuiz(){
+  document.querySelectorAll('input[type="radio"]').forEach(r=>r.checked=false);
+  document.querySelectorAll('.mc-opt').forEach(o=>o.classList.remove('correct','wrong'));
+  document.querySelectorAll('textarea').forEach(t=>t.value='');
+  document.getElementById('quizResult').className='quiz-result';
+}
+</script>
+</body>
+</html>

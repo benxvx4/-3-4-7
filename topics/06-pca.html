@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ניתוח רכיבים עיקריים – PCA</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<link rel="stylesheet" href="../shared/style.css">
+</head>
+<body>
+<button class="hamburger" aria-label="תפריט">☰</button>
+<div class="site-layout">
+  <aside class="sidebar"></aside>
+  <main class="page-content">
+    <header class="page-header">
+      <div class="page-header-label">נושא 06</div>
+      <h1>ניתוח רכיבים עיקריים (PCA)</h1>
+      <div class="page-header-sub">צמצום ממדים — מציאת הכיוונים בעלי הפיזור הגדול ביותר</div>
+    </header>
+
+    <div class="card">
+      <div class="card-accent"></div>
+      <h2 class="section-title">עקרון PCA</h2>
+      <p class="concept-text">
+        <span class="term">PCA (Principal Component Analysis)</span> הוא טכניקת <strong>צמצום ממדים</strong>
+        שמוצאת כיוונים חדשים (רכיבים עיקריים) במרחב הנתונים, כך שהרכיב הראשון לוכד את רוב הפיזור,
+        הרכיב השני לוכד את הפיזור המקסימלי שנותר, וכן הלאה.
+      </p>
+      <div class="callout">
+        <div class="callout-title">מתי משתמשים?</div>
+        כאשר יש הרבה משתנים מתואמים ורוצים: (1) לצמצם ממדים לפני ניתוח אחר,
+        (2) להמחיש נתונים רב-ממדיים ב-2D/3D, (3) להסיר רעש ורב-קוויות.
+        <strong>חשוב:</strong> יש לנרמל (z-score) לפני הפעלת PCA אם המשתנים בסקלות שונות.
+      </div>
+      <ul class="assumptions-list">
+        <li><strong>הרכיבים:</strong> וקטורים אורתוגונליים (בלתי מתואמים) בכיוון הפיזור המרבי</li>
+        <li><strong>ערך עצמי (Eigenvalue):</strong> כמות הפיזור שהרכיב לוכד</li>
+        <li><strong>וקטור עצמי (Eigenvector):</strong> כיוון הרכיב במרחב המשתנים המקורי</li>
+        <li><strong>כלל Kaiser:</strong> שמור רכיבים עם ערך עצמי $> 1$</li>
+        <li><strong>Scree Plot:</strong> גרף הערכים העצמיים — חפש "מרפק" (elbow)</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <div class="card-accent"></div>
+      <h2 class="section-title">נוסחאות מפתח</h2>
+
+      <div class="formula-card">
+        <div class="formula-name">מטריצת השונות הדגימתית</div>
+        <div class="formula-block">$$\mathbf{S} = \frac{1}{n-1}\mathbf{X}_c^T\mathbf{X}_c$$</div>
+        <div class="formula-legend">$\mathbf{X}_c$ — מטריצת הנתונים לאחר מרכוז (חיסור הממוצע)</div>
+      </div>
+
+      <div class="formula-card">
+        <div class="formula-name">פירוק ערכים עצמיים</div>
+        <div class="formula-block">$$\mathbf{S}\mathbf{v}_k = \lambda_k \mathbf{v}_k, \quad \lambda_1 \geq \lambda_2 \geq \cdots \geq \lambda_p \geq 0$$</div>
+        <div class="formula-legend">$\lambda_k$ — ערך עצמי $k$ (כמות פיזור) &nbsp;|&nbsp; $\mathbf{v}_k$ — וקטור עצמי $k$ (כיוון הרכיב)</div>
+      </div>
+
+      <div class="formula-card">
+        <div class="formula-name">שיעור הפיזור המוסבר</div>
+        <div class="formula-block">$$\text{PVE}_k = \frac{\lambda_k}{\sum_{j=1}^{p}\lambda_j}$$</div>
+        <div class="formula-legend">אחוז הפיזור הכולל שרכיב $k$ מסביר. הסכום על כל הרכיבים שווה 100%.</div>
+      </div>
+
+      <div class="formula-card">
+        <div class="formula-name">ציוני הרכיבים</div>
+        <div class="formula-block">$$z_{ik} = \mathbf{x}_i \cdot \mathbf{v}_k = \sum_{j=1}^{p} x_{ij} v_{kj}$$</div>
+        <div class="formula-legend">ה"ציון" של תצפית $i$ על רכיב $k$ — ההיטל שלה על הוקטור העצמי</div>
+      </div>
+    </div>
+
+    <!-- VISUALIZATION -->
+    <div class="viz-card">
+      <h2 class="section-title">ויזואליזציה: Scree Plot ופיזור</h2>
+      <div class="viz-controls">
+        <div class="viz-control-group">
+          <label>זווית ה-PC הראשון (מעלות)</label>
+          <input type="range" id="pcAngle" min="0" max="175" step="5" value="45">
+        </div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <span class="viz-value-display" id="pcAngleVal">45°</span>
+        </div>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:16px">
+        <div class="viz-canvas-wrap" style="flex:1;min-width:200px;height:250px">
+          <canvas id="pcaScatter"></canvas>
+        </div>
+        <div class="viz-canvas-wrap" style="flex:1;min-width:200px;height:250px">
+          <canvas id="screeChart"></canvas>
+        </div>
+      </div>
+      <div class="viz-caption">
+        <strong>שמאל:</strong> נתונים עם כיוון PC1 (חץ כחול). <strong>ימין:</strong> Scree Plot — הפיזור המוסבר לפי רכיב.
+      </div>
+    </div>
+
+    <!-- QUIZ -->
+    <div class="quiz-card">
+      <div class="card-accent" style="background:linear-gradient(to bottom,#10b981,#059669)"></div>
+      <h2 class="section-title">שאלות תרגול</h2>
+
+      <div class="quiz-q">
+        <div class="quiz-q-num">שאלה 01</div>
+        <div class="quiz-q-text">מה תפקיד הרכיב הראשון (PC1) ב-PCA?</div>
+        <div class="mc-opts">
+          <label class="mc-opt"><span class="mc-opt-label">מסביר את הפיזור המינימלי</span><input type="radio" name="q1" value="0"></label>
+          <label class="mc-opt"><span class="mc-opt-label">מסביר את הפיזור המקסימלי בנתונים</span><input type="radio" name="q1" value="1"></label>
+          <label class="mc-opt"><span class="mc-opt-label">הוא הממוצע של כל המשתנים</span><input type="radio" name="q1" value="0"></label>
+        </div>
+      </div>
+
+      <div class="quiz-q">
+        <div class="quiz-q-num">שאלה 02</div>
+        <div class="quiz-q-text">מדוע חשוב לנרמל את הנתונים לפני PCA?</div>
+        <div class="mc-opts">
+          <label class="mc-opt"><span class="mc-opt-label">כדי שהנתונים יהיו נורמלים</span><input type="radio" name="q2" value="0"></label>
+          <label class="mc-opt"><span class="mc-opt-label">כדי שמשתנים בסקלות גדולות לא ישלטו בתוצאות</span><input type="radio" name="q2" value="1"></label>
+          <label class="mc-opt"><span class="mc-opt-label">כי אחרת PCA לא מתכנס</span><input type="radio" name="q2" value="0"></label>
+        </div>
+      </div>
+
+      <div class="quiz-q">
+        <div class="quiz-q-num">שאלה 03</div>
+        <div class="quiz-q-text">לפי כלל Kaiser, יש לשמור רכיבים עם ערך עצמי:</div>
+        <div class="mc-opts">
+          <label class="mc-opt"><span class="mc-opt-label">גדול מ-0</span><input type="radio" name="q3" value="0"></label>
+          <label class="mc-opt"><span class="mc-opt-label">גדול מ-1</span><input type="radio" name="q3" value="1"></label>
+          <label class="mc-opt"><span class="mc-opt-label">גדול מ-0.5</span><input type="radio" name="q3" value="0"></label>
+        </div>
+      </div>
+
+      <div class="quiz-q">
+        <div class="quiz-q-num">שאלה 04 — פתוחה</div>
+        <div class="quiz-q-text">הסבר את מושג ה"מרפק" (elbow) ב-Scree Plot. כיצד משתמשים בו לבחירת מספר הרכיבים?</div>
+        <textarea class="open-inp" placeholder="כתב את תשובתך כאן..."></textarea>
+      </div>
+
+      <div class="quiz-q">
+        <div class="quiz-q-num">שאלה 05 — פתוחה</div>
+        <div class="quiz-q-text">ציין מצב אחד שבו PCA לא יהיה כלי מתאים לצמצום ממדים.</div>
+        <textarea class="open-inp" placeholder="כתב את תשובתך כאן..."></textarea>
+      </div>
+
+      <div class="quiz-actions">
+        <button class="btn btn-green" onclick="checkQuiz()">בדוק תשובות</button>
+        <button class="btn btn-sec" onclick="resetQuiz()">אפס</button>
+      </div>
+      <div class="quiz-result" id="quizResult"></div>
+    </div>
+
+    <div class="nav-footer">
+      <a href="05-factor-analysis.html" class="btn btn-sec">← נושא קודם</a>
+      <a href="07-cluster.html" class="btn btn-primary">הנושא הבא: ניתוח אשכולות ←</a>
+    </div>
+  </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="../shared/progress.js"></script>
+<script src="../shared/nav.js"></script>
+<script>
+let scatterChart, screeChart2;
+
+document.addEventListener('DOMContentLoaded', () => {
+  renderMathInElement(document.body, {
+    delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]
+  });
+
+  const n = 60;
+  const raw = Array.from({length:n}, () => {
+    const t = (Math.random()-0.5)*6;
+    return { x: t + (Math.random()-0.5)*1.5, y: t*0.8 + (Math.random()-0.5)*1.5 };
+  });
+
+  const scatterCtx = document.getElementById('pcaScatter').getContext('2d');
+  scatterChart = new Chart(scatterCtx, {
+    type:'scatter',
+    data: {
+      datasets: [
+        { label:'נתונים', data:raw, backgroundColor:'rgba(46,117,182,0.5)', pointRadius:4 },
+        { label:'PC1', data:[], borderColor:'#C0392B', borderWidth:3, pointRadius:0, type:'line', fill:false }
+      ]
+    },
+    options: {
+      responsive:true, maintainAspectRatio:false,
+      plugins:{legend:{display:false}},
+      scales:{x:{min:-5,max:5},y:{min:-5,max:5}}
+    }
+  });
+
+  // Scree plot (fixed eigenvalues for demo)
+  const eigenvals = [3.8, 1.6, 0.8, 0.4, 0.2, 0.1];
+  const total = eigenvals.reduce((a,b)=>a+b,0);
+  const pve = eigenvals.map(e=>+(e/total*100).toFixed(1));
+
+  const screeCtx = document.getElementById('screeChart').getContext('2d');
+  screeChart2 = new Chart(screeCtx, {
+    type:'bar',
+    data: {
+      labels: eigenvals.map((_,i)=>`PC${i+1}`),
+      datasets: [
+        { label:'% פיזור', data:pve, backgroundColor:'rgba(46,117,182,0.7)', borderRadius:4 },
+        { label:'מצטבר %', data:pve.reduce((acc,v,i)=>{acc.push((acc[i-1]||0)+v);return acc;},[]),
+          type:'line', borderColor:'#C0392B', borderWidth:2, pointRadius:4, fill:false, yAxisID:'y2' }
+      ]
+    },
+    options: {
+      responsive:true, maintainAspectRatio:false,
+      plugins:{legend:{position:'top',labels:{boxWidth:10,font:{size:11}}}},
+      scales:{
+        y:{max:60,title:{display:true,text:'% פיזור'}},
+        y2:{position:'right',max:100,title:{display:true,text:'מצטבר %'},grid:{display:false}}
+      }
+    }
+  });
+
+  function updateArrow(angle) {
+    const rad = angle * Math.PI / 180;
+    const L = 4;
+    scatterChart.data.datasets[1].data = [
+      { x: -L*Math.cos(rad), y: -L*Math.sin(rad) },
+      { x:  L*Math.cos(rad), y:  L*Math.sin(rad) }
+    ];
+    scatterChart.update('none');
+  }
+
+  document.getElementById('pcAngle').addEventListener('input', function() {
+    document.getElementById('pcAngleVal').textContent = this.value + '°';
+    updateArrow(+this.value);
+  });
+  updateArrow(45);
+});
+
+function checkQuiz(){
+  let score=0;
+  document.querySelectorAll('.mc-opt').forEach(o=>o.classList.remove('correct','wrong'));
+  [['q1','1'],['q2','1'],['q3','1']].forEach(([n,c])=>{
+    const s=document.querySelector(`input[name="${n}"]:checked`);
+    if(!s)return;
+    if(s.value===c){s.closest('.mc-opt').classList.add('correct');score++;}
+    else s.closest('.mc-opt').classList.add('wrong');
+    document.querySelectorAll(`input[name="${n}"]`).forEach(r=>{if(r.value===c)r.closest('.mc-opt').classList.add('correct');});
+  });
+  Progress.set('06',score,3);
+  const res=document.getElementById('quizResult');
+  if(score===3){res.className='quiz-result show good';res.textContent=`מעולה! ${score}/3`;}
+  else if(score>=2){res.className='quiz-result show ok';res.textContent=`טוב! ${score}/3`;}
+  else{res.className='quiz-result show bad';res.textContent=`${score}/3. כדאי לחזור.`;}
+}
+function resetQuiz(){
+  document.querySelectorAll('input[type="radio"]').forEach(r=>r.checked=false);
+  document.querySelectorAll('.mc-opt').forEach(o=>o.classList.remove('correct','wrong'));
+  document.querySelectorAll('textarea').forEach(t=>t.value='');
+  document.getElementById('quizResult').className='quiz-result';
+}
+</script>
+</body>
+</html>
